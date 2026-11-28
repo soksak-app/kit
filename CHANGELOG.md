@@ -4,6 +4,7 @@
 
 ## Unreleased
 - KR61: The module `github-stub.js` exports `startGithubStub`, the local GitHub releases API that a registry build in a test reads through `SOK_GITHUB_API`. Core and the plugin fixtures import it instead of keeping copies. Its test `github-stub.test.mjs` checks the assets of page 1, the empty later pages, the 404 of another path and the 500 of a folder without releases.
+- KR60: Release 0.0.20.
 - KR59: `terms.json` defines `folder grant`, the plugin.json declaration that lets a sidecar read a folder named by a global folder setting, and rejects `folder permission` and `folder access`.
 - KR58: Release 0.0.19.
 - KR57: The comment of the section reference rule states that a Korean particle after an anchor in plain text is part of the anchor and needs a code span. Red: the particle test passed on the unchanged code, since only the comment was wrong.
