@@ -3,6 +3,7 @@
 [한국어](CHANGELOG.ko.md)
 
 ## Unreleased
+- KR59: `terms.json` defines `folder grant`, the plugin.json declaration that lets a sidecar read a folder named by a global folder setting, and rejects `folder permission` and `folder access`.
 - KR58: Release 0.0.19.
 - KR57: The comment of the section reference rule states that a Korean particle after an anchor in plain text is part of the anchor and needs a code span. Red: the particle test passed on the unchanged code, since only the comment was wrong.
 - KR56: `sok-check docs` tests each line only against the rejected synonyms whose first word the line holds, and compiles each allowed name once. The check of a core worktree takes 4.1 s instead of 51.6 to 54.7 s on the same worktree, with byte-identical output. Red: the pinned corpus test passes before and after, since no finding changes.

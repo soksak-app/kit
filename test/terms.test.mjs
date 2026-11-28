@@ -168,3 +168,13 @@ test("the global term names the scope of a computer setting and rejects its syno
   assert.ok(entry.rejected.length > 0, "global lists its rejected synonyms");
   assert.ok(!entry.rejected.includes("global"), "global is no rejected synonym of itself");
 });
+
+test("the folder grant term names the declaration, its folder setting, its bounded operations and the root of its request", () => {
+  const entry = terms.find((term) => term.term === "folder grant");
+  assert.ok(entry, "the term list defines folder grant");
+  assert.match(entry.definition, /plugin\.json/);
+  assert.match(entry.definition, /global folder setting/);
+  assert.match(entry.definition, /operations/);
+  assert.match(entry.definition, /root/);
+  assert.ok(entry.rejected.length > 0, "the term rejects its synonyms");
+});

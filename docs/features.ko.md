@@ -2,6 +2,7 @@
 
 [English](features.md)
 
+- [o] KR59 — P1: kit 용어 목록이 `folder grant`를 정의한다. 이는 plugin.json의 선언으로, sidecar가 전역 폴더 설정이 가리키는 폴더를 읽게 한다. 입력: 용어 목록에 core sidecar 명세의 폴더 grant 절에 대응하는 folder grant 항목이 없었다. 동작: `terms.json`이 `folder grant`를 선언, 폴더 설정, 제한된 작업, 요청 root와 함께 정의하고 `folder permission`과 `folder access`를 거부한다. Red: terms 시험에 `folder grant` 항목이 없었다. Green: 새 항목으로 terms 시험이 통과한다.
 - [o] KR56 — P1: `sok-check docs`는 줄마다 금지어 63개를 차례로 검사해서, core 저장소 검사가 한 번에 약 50초 걸린다. 입력: tracked 파일 5200개, 약 114만 줄인 core worktree에서 `node check.js docs`를 실행한다. 동작: allowed name의 패턴을 줄마다 새로 만들고, 금지어마다 모든 줄을 검사한다. 기대: 같은 finding을 더 짧은 시간에 낸다. 결과: 같은 worktree에서 변경 전 wall 54.7초와 51.6초, 변경 후 4.1초와 4.1초이며, 출력은 바이트 단위로 같다. Red: 고정 말뭉치 `test/term-violations.test.mjs`가 이전 matcher의 finding을 기록하고 있고, 변경 전후 모두 통과한다. 속도 변경이라 재현할 finding이 없다.
 - [o] KR57 — P1: 섹션 참조 규칙의 주석은 anchor 뒤의 한글 조사에 code span이 필요 없다고 적었는데, 틀렸다. Hangul은 letter이므로 조사는 anchor에 붙는다. 입력: `SECTION_REFERENCE` 위의 주석. 동작: 주석과 코드가 서로 달랐다. 기대: 주석이 조사는 anchor의 일부이고 code span이 필요하다고 적는다(core 규칙과 같다). Red: `a Korean particle after a section reference in plain text is part of its anchor` 시험은 바뀌지 않은 코드에서 통과했다. 규칙은 이미 맞았고 주석만 틀렸기 때문이다. 실패하는 시험은 관찰되지 않았다.
 - [o] KR58 — P0, KR52, KR53, KR54, KR55, KR56, KR57와 연결: tag v0.0.18 이후의 commit을 0.0.19로 릴리즈한다. Expected: package.json은 0.0.19를 선언하고, release run은 tag v0.0.19와 그 archive를 게시한다. 결과: package.json은 0.0.19를 선언하고, 그 commit의 release run이 success로 끝났으며, remote에 tag v0.0.19가 있다.

@@ -868,6 +868,15 @@
         "common-only"
       ],
       "allowed": []
+    },
+    {
+      "term": "folder grant",
+      "definition": "A declaration in plugin.json that lets a sidecar read a folder named by a global folder setting of the plugin, with the bounded operations of the grant; a sidecar request for it carries that folder as its root and holds no session.",
+      "rejected": [
+        "folder permission",
+        "folder access"
+      ],
+      "allowed": []
     }
   ]
 }
