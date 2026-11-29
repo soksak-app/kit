@@ -94,7 +94,7 @@ test("release reports an error of its input and exits with 1", (t) => {
 
 test("a check loads only its own module, so commits runs without an installed dependency and event source check names what is missing", (t) => {
   const path = folder(t);
-  for (const file of ["event-rules.json", "events.js", "check.js", "checklist.js", "commands.js", "commits.js", "docs.js", "release.js", "terms.json"]) {
+  for (const file of ["event-rules.json", "events.js", "check.js", "checklist.js", "commands.js", "commit-pins.js", "commits.js", "docs.js", "release.js", "terms.json"]) {
     copyFileSync(fileURLToPath(new URL(`../${file}`, import.meta.url)), join(path, file));
   }
   writeFileSync(join(path, "package.json"), '{ "type": "module" }');

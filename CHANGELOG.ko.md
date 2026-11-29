@@ -3,6 +3,7 @@
 [English](CHANGELOG.md)
 
 ## 미출시
+- KR62: `sok-check docs`는 commit을 지정한 `package.json`, `Cargo.toml`, `go.mod` dependency를 거부하므로, 저장소 사이 관계는 release tag 이름이다.
 - KR65: `sok-check move-ended-items`는 옮겨진 항목의 각 상대 link target을 release checklist의 폴더에서 본 이름으로 바꾼다.
 - KR64: `sok-check docs`는 features 파일의 checklist 문법 오류를 모두 보고하며, 아래에 열린 항목을 가진 닫힌 항목도 보고한다.
 - KR63: `sok-check move-ended-items <release>`는 checklist의 끝난 tree를 그 release의 checklist로 옮기고, `sok-check find-checklist-item`은 항목의 위치를 출력하며, `sok-check docs`는 한 언어의 열린 checklist와 release checklist를 하나의 checklist로 판정하고, 아래에 열린 항목을 가진 닫힌 항목을 거부한다.

@@ -372,7 +372,7 @@ test("dom entry and dom name are rejected for element entry and element name, al
 test("a rejected phrase with a regular expression character matches only its own words, also in identifiers", async () => {
   // A copy of the check with a term list whose rejected phrase holds `.`, which a pattern must match literally.
   const kit = temporaryFolder("records-escape-");
-  for (const file of ["docs.js", "checklist.js"]) copyFileSync(new URL(`../${file}`, import.meta.url), join(kit, file));
+  for (const file of ["docs.js", "checklist.js", "commit-pins.js"]) copyFileSync(new URL(`../${file}`, import.meta.url), join(kit, file));
   writeFileSync(join(kit, "terms.json"), JSON.stringify({ terms: [{ term: "dotted term", definition: "A term.", rejected: ["a.b entry"], allowed: [] }] }));
   const { termViolations: check } = await import(pathToFileURL(join(kit, "docs.js")).href);
   assert.deepEqual(check("const value = makeAxbEntry();\nThe a.b entry is used.\nconst value = makeA.bEntry();", "a.js"), [

@@ -3,6 +3,7 @@
 [한국어](CHANGELOG.ko.md)
 
 ## Unreleased
+- KR62: `sok-check docs` refuses a `package.json`, `Cargo.toml` or `go.mod` dependency that names a commit, so a relation between repositories is a release tag name.
 - KR65: `sok-check move-ended-items` names each relative link target of a moved item from the folder of the release checklist.
 - KR64: `sok-check docs` reports every error of the checklist grammar of a features file, including a closed item that holds an open item below it.
 - KR63: `sok-check move-ended-items <release>` moves each ended tree of the checklist to the checklist of its release, `sok-check find-checklist-item` prints where an item is, `sok-check docs` judges the open and release checklists of a language as one checklist, and a closed item that holds an open item below it is refused.

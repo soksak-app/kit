@@ -28,6 +28,7 @@
     "checklist-release.js",
     "checklist.js",
     "commands.js",
+    "commit-pins.js",
     "commits.js",
     "docs.js",
     "event-rules.json",

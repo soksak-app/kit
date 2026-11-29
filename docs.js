@@ -6,6 +6,7 @@
 //
 //   sok-check docs [repository]
 //   sok-check docs --range <revision range> [repository]
+import { commitPinViolations } from "./commit-pins.js";
 import { checkChecklistChange, checklist, itemIdentifier, retiredChecklistItems } from "./checklist.js";
 import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
@@ -478,7 +479,9 @@ export function repositoryDocViolations(repository, message = null) {
       ...(termChecked(file) ? termViolations(text, file) : []),
       ...(/(?:^|\/)features(?:\.[a-z]+)?\.md$/.test(file) ? checklistViolations(text, file) : []),
     ];
-  }), ...crossChecklistViolations(repository), ...(message === null ? [] : workingTreeViolations(repository, message))] };
+  }), ...tracked.filter((file) => /(?:^|\/)(?:package\.json|Cargo\.toml|go\.mod)$/.test(file))
+    .flatMap((file) => commitPinViolations(readFileSync(join(repository, file), "utf8"), file)),
+  ...crossChecklistViolations(repository), ...(message === null ? [] : workingTreeViolations(repository, message))] };
 }
 
 /** Checks the records of repository, or of each commit of range when a range is given, reports each violation, and returns the exit code. */
