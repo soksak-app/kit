@@ -18,6 +18,7 @@
     "./checklist": "./checklist.js",
     "./docs": "./docs.js",
     "./events": "./events.js",
+    "./github-stub": "./github-stub.js",
     "./package.json": "./package.json",
     "./terms.json": "./terms.json"
   },
@@ -29,6 +30,7 @@
     "docs.js",
     "event-rules.json",
     "events.js",
+    "github-stub.js",
     "release.js",
     "shipped-imports.js",
     "terms.json"
