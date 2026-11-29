@@ -6,7 +6,7 @@
 //
 //   sok-check docs [repository]
 //   sok-check docs --range <revision range> [repository]
-import { checkChecklistChange, itemIdentifier, retiredChecklistItems } from "./checklist.js";
+import { checkChecklistChange, checklist, itemIdentifier, retiredChecklistItems } from "./checklist.js";
 import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
@@ -215,19 +215,12 @@ export function docViolations(text, file, kind = "document") {
 }
 
 /**
- * The checklist lines of a features file that state an identifier which an earlier line of the same file states, as
- * `file:line: duplicate checklist identifier <id> (first stated on line <n>)`. The identifier is the one of checklist.js.
+ * The errors of the checklist grammar of a features file (checklist.js): each duplicate identifier, invalid state,
+ * incomplete hold or closure record, and closed item that holds an open item below it, as `file:line: <error>`.
  */
 export function checklistViolations(text, file) {
   const errors = [];
-  const first = new Map();
-  text.split("\n").forEach((line, index) => {
-    const label = line.match(/^\s*- \[[^\]]*\] (.*)$/)?.[1];
-    const id = label === undefined ? null : itemIdentifier(label).id;
-    if (!id) return;
-    if (first.has(id)) errors.push(`${file}:${index + 1}: duplicate checklist identifier ${id} (first stated on line ${first.get(id)})`);
-    else first.set(id, index + 1);
-  });
+  checklist(text, file, errors);
   return errors;
 }
 

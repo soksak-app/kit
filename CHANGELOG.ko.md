@@ -3,6 +3,7 @@
 [English](CHANGELOG.md)
 
 ## 미출시
+- KR64: `sok-check docs`는 features 파일의 checklist 문법 오류를 모두 보고하며, 아래에 열린 항목을 가진 닫힌 항목도 보고한다.
 - KR63: `sok-check move-ended-items <release>`는 checklist의 끝난 tree를 그 release의 checklist로 옮기고, `sok-check find-checklist-item`은 항목의 위치를 출력하며, `sok-check docs`는 한 언어의 열린 checklist와 release checklist를 하나의 checklist로 판정하고, 아래에 열린 항목을 가진 닫힌 항목을 거부한다.
 - KR60: 0.0.20을 릴리즈한다.
 - KR61: 0.0.20에 KR60과 함께 실린다. 모듈 `github-stub.js`는 `startGithubStub`을 내보낸다. 이는 시험의 registry build가 `SOK_GITHUB_API`로 읽는 로컬 GitHub release API다. Core와 plugin fixture는 사본을 두지 않고 이를 import한다. 시험 `github-stub.test.mjs`는 page 1의 assets, 이후 빈 page, 다른 경로의 404, release 폴더가 없을 때의 500을 검사한다.

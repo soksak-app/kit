@@ -397,3 +397,12 @@ test("an ended item that moves to the checklist of a release stays complete, and
     "docs/features.ko.md: completed checklist item F1 must remain complete; add a linked follow-up identifier",
   ]);
 });
+
+test("the record check refuses a closed item that holds an open item below it", (t) => {
+  const { folder, write } = repository(t);
+  write("- [o] F1 — P2: first\n  - [ ] F1-1 — P2: open child\n");
+  assert.deepEqual(repositoryDocViolations(folder, null).errors, [
+    "docs/features.ko.md:2: closed checklist item F1 holds the open item F1-1; close each item below it first",
+    "docs/features.md:2: closed checklist item F1 holds the open item F1-1; close each item below it first",
+  ]);
+});
