@@ -48,3 +48,12 @@ test("an item is found in the checklist of the repository or of its release, by 
   assert.deepEqual(findChecklistItem(folder, "F1-1"), ["docs/features.md:7", "docs/features.ko.md:7"]);
   assert.deepEqual(findChecklistItem(folder, "F9"), []);
 });
+
+test("a moved item keeps its relative links: each link from docs/features.md names its target from the folder of the release checklist", () => {
+  const folder = repository("# Features\n\n[한국어](features.ko.md)\n\n- [o] F2 — see [box](spec/a.md#box), [up](../README.md), [web](https://example.com/x), [here](#f2) and `[code](spec/b.md)`\n",
+    "# 기능\n\n[English](features.md)\n\n- [o] F2 — [box](spec/a.md#box) 참조\n");
+  moveEndedItems(folder, "v0.0.61");
+  assert.match(readFileSync(join(folder, "docs/features/v0.0.61/features.md"), "utf8"),
+    /- \[o\] F2 — see \[box\]\(\.\.\/\.\.\/spec\/a\.md#box\), \[up\]\(\.\.\/\.\.\/\.\.\/README\.md\), \[web\]\(https:\/\/example\.com\/x\), \[here\]\(#f2\) and `\[code\]\(spec\/b\.md\)`\n$/);
+  assert.match(readFileSync(join(folder, "docs/features/v0.0.61/features.ko.md"), "utf8"), /\[box\]\(\.\.\/\.\.\/spec\/a\.md#box\) 참조\n$/);
+});

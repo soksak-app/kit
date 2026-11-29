@@ -49,6 +49,15 @@ function trees(text, file) {
   return found;
 }
 
+/**
+ * A line of docs/features.md with its relative link targets named from docs/features/<release>/, two folders deeper, so a
+ * moved item links the same files. A target with a scheme, an anchor alone or an absolute path, and a code span, are kept.
+ */
+export function relink(line) {
+  return line.split(/(`[^`]*`)/).map((part, index) => (index % 2 === 1 ? part
+    : part.replace(/\]\(([^)\s]+)\)/g, (whole, target) => (/^(?:[a-z][a-z0-9+.-]*:|#|\/)/i.test(target) ? whole : `](../../${target})`)))).join("");
+}
+
 const headers = (release) => ({
   en: `# Features of ${release}\n\n[한국어](features.ko.md)\n\nThe items that ended before the release ${release}.\n\n`,
   ko: `# ${release}의 기능\n\n[English](features.md)\n\nrelease ${release} 전에 끝난 항목이다.\n\n`,
@@ -77,7 +86,7 @@ export function moveEndedItems(repository, release) {
   for (const language of ["en", "ko"]) {
     const lines = text[language].split("\n");
     const taken = new Set(moving.flatMap((tree) => (language === "en" ? tree : ko.get(tree.root)).lines));
-    const moved = lines.filter((_, index) => taken.has(index));
+    const moved = lines.filter((_, index) => taken.has(index)).map(relink);
     const file = join(repository, target[language]);
     const earlier = existsSync(file) ? readFileSync(file, "utf8") : headers(release)[language];
     writeFileSync(file, `${earlier}${moved.join("\n")}\n`);
