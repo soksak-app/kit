@@ -3,7 +3,7 @@
 [English](CHANGELOG.md)
 
 ## 미출시
-- KR61: 모듈 `github-stub.js`는 `startGithubStub`을 내보낸다. 이는 시험의 registry build가 `SOK_GITHUB_API`로 읽는 로컬 GitHub release API다. Core와 plugin fixture는 사본을 두지 않고 이를 import한다. 시험 `github-stub.test.mjs`는 page 1의 assets, 이후 빈 page, 다른 경로의 404, release 폴더가 없을 때의 500을 검사한다.
+- KR61: 0.0.20에 KR60과 함께 실린다. 모듈 `github-stub.js`는 `startGithubStub`을 내보낸다. 이는 시험의 registry build가 `SOK_GITHUB_API`로 읽는 로컬 GitHub release API다. Core와 plugin fixture는 사본을 두지 않고 이를 import한다. 시험 `github-stub.test.mjs`는 page 1의 assets, 이후 빈 page, 다른 경로의 404, release 폴더가 없을 때의 500을 검사한다.
 - KR60: 0.0.20을 릴리즈한다.
 - KR59: `terms.json`이 `folder grant`를 정의한다. 이는 sidecar가 전역 폴더 설정이 가리키는 폴더를 읽게 하는 plugin.json 선언이며, `folder permission`과 `folder access`를 거부한다.
 - KR58: 0.0.19를 릴리즈한다.
