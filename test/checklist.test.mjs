@@ -94,3 +94,14 @@ test("a closed item states Closed: and its reason, and a Closed: without a reaso
     assert.match(empty.join("\n"), /closed checklist item G1 requires/, `${file}: an empty Closed: was accepted`);
   }
 });
+
+test("a closed checklist item holds no open item below it, at any depth and in both languages", () => {
+  const text = "- [o] F1 — P1: parent\n  - [o] F1-1 — done child\n  - [!] F1-2 — held child. Cause: c. Retry when: r\n    - [ ] F1-2-1 — waiting grandchild\n- [-] F2 — Closed: reason\n  - [~] F2-1 — active child\n- [~] F3 — open parent\n  - [o] F3-1 — done child\n";
+  const errors = [];
+  checklist(text, "docs/features.md", errors);
+  assert.deepEqual(errors, [
+    "docs/features.md:3: closed checklist item F1 holds the open item F1-2; close each item below it first",
+    "docs/features.md:4: closed checklist item F1 holds the open item F1-2-1; close each item below it first",
+    "docs/features.md:6: closed checklist item F2 holds the open item F2-1; close each item below it first",
+  ]);
+});

@@ -16,6 +16,7 @@
   "exports": {
     "./check": "./check.js",
     "./checklist": "./checklist.js",
+    "./checklist-release": "./checklist-release.js",
     "./docs": "./docs.js",
     "./events": "./events.js",
     "./github-stub": "./github-stub.js",
@@ -24,6 +25,7 @@
   },
   "files": [
     "check.js",
+    "checklist-release.js",
     "checklist.js",
     "commands.js",
     "commits.js",

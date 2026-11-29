@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 // Runs one check of a repository, as its hooks, checks and release workflow call it:
 //
+//   sok-check move-ended-items <release> [repository]
 //   sok-check commands [repository]
 //   sok-check commits <message file | revision range...>
 //   sok-check docs [--range <revision range> | --message <file>] [repository]
 //   sok-check events [--config <file>] [--catalog <file>] [--list] [repository]
+//   sok-check find-checklist-item <identifier> [repository]
 //   sok-check release <package.json> <checklist>
 //   sok-check shipped-imports [repository]
 //
@@ -13,6 +15,10 @@
 import { parseArgs } from "node:util";
 
 const CHECKS = {
+  "move-ended-items": {
+    usage: "move-ended-items <release> [repository]", least: 1, most: 2,
+    run: async (_values, [release, repository]) => (await import("./checklist-release.js")).runMove(release, repository),
+  },
   commands: {
     usage: "commands [repository]", least: 0, most: 1,
     run: async (_values, [repository]) => (await import("./commands.js")).checkCommands(repository),
@@ -30,6 +36,10 @@ const CHECKS = {
     usage: "events [--config <file>] [--catalog <file>] [--list] [repository]", least: 0, most: 1,
     options: { config: { type: "string" }, catalog: { type: "string" }, list: { type: "boolean" } },
     run: async (values, [repository]) => (await import("./events.js")).checkEvents(values, repository),
+  },
+  "find-checklist-item": {
+    usage: "find-checklist-item <identifier> [repository]", least: 1, most: 2,
+    run: async (_values, [id, repository]) => (await import("./checklist-release.js")).runFind(id, repository),
   },
   release: {
     usage: "release <package.json> <checklist>", least: 2, most: 2,

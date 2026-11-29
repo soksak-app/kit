@@ -8,7 +8,7 @@
 //   sok-check docs --range <revision range> [repository]
 import { checkChecklistChange, itemIdentifier, retiredChecklistItems } from "./checklist.js";
 import { execFileSync } from "node:child_process";
-import { existsSync, lstatSync, readFileSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
 
 // The pattern source that matches text literally.
@@ -304,6 +304,21 @@ function declaredFiles(repository, tracked) {
 
 const FEATURES = ["docs/features.md", "docs/features.ko.md"];
 const CHANGELOGS = ["CHANGELOG.md", "CHANGELOG.ko.md"];
+// The checklists of the releases (checklist-release.js): docs/features/<release>/features.md and its translation.
+const RELEASE_CHECKLIST = /^docs\/features\/v\d+\.\d+\.\d+\/features(?:\.ko)?\.md$/;
+const RECORD_PATHS = [...FEATURES, "docs/features", ...CHANGELOGS];
+
+/**
+ * The checklist files of one language among `names`, in the order of checklistFiles: the open checklist, then the
+ * checklists of the releases in name order.
+ */
+function languageFiles(names, korean) {
+  const ofLanguage = (file) => file.endsWith(".ko.md") === korean;
+  return [FEATURES[korean ? 1 : 0], ...[...names].filter((file) => RELEASE_CHECKLIST.test(file) && ofLanguage(file)).sort()];
+}
+
+/** The text of all the checklist files of one language, joined in file order, so an item that moves between them keeps its state. */
+const languageText = (text, names, korean) => languageFiles(names, korean).map((file) => text(file)).join("\n");
 
 /**
  * The blobs and texts of the checklist pair and the changelog pair at a revision, by file; no revision holds none. A blob
@@ -312,10 +327,11 @@ const CHANGELOGS = ["CHANGELOG.md", "CHANGELOG.ko.md"];
 function snapshot(repository, revision, earlier = new Map()) {
   const git = (args, options) => execFileSync("git", args, { cwd: repository, encoding: "utf8", ...options });
   const files = new Map();
-  for (const file of revision ? [...FEATURES, ...CHANGELOGS] : []) {
-    const listed = git(["ls-tree", "--long", revision, "--", file]).trim();
-    if (!listed) continue;
-    const [, , blob, size] = listed.split(/\s+/);
+  const listing = revision ? git(["ls-tree", "-r", "--long", revision, "--", ...RECORD_PATHS]).split("\n").filter(Boolean) : [];
+  for (const listed of listing) {
+    const [, , blob, size, ...rest] = listed.split(/\s+/);
+    const file = rest.join(" ");
+    if (!FEATURES.includes(file) && !CHANGELOGS.includes(file) && !RELEASE_CHECKLIST.test(file)) continue;
     const held = [...files.values(), ...earlier.values()].find((entry) => entry.blob === blob);
     // The default output limit of execFileSync (1 MiB) is smaller than a checklist, so the size of the file is the limit.
     files.set(file, held ?? { blob, text: git(["cat-file", "blob", blob], { maxBuffer: Number(size) + 1 }) });
@@ -330,12 +346,13 @@ const textOf = (files) => (file) => files.get(file)?.text ?? "";
  * The errors of one change of the checklist pair, whose texts `before` and `after` give by file. `commit` is the body of
  * the commit and `carried` the identifiers of the base of its range (null without a base); a working tree has no commit.
  */
-function changeViolations(before, after, commit = null) {
+function changeViolations(before, after, commit = null, names = FEATURES) {
   const retired = retiredChecklistItems(after(CHANGELOGS[0]), after(CHANGELOGS[1]));
   const earlier = retiredChecklistItems(before(CHANGELOGS[0]), before(CHANGELOGS[1])).ids;
   const retiredHere = new Set([...retired.ids].filter((id) => !earlier.has(id)));
   const context = commit && { ...commit, changelog: after(CHANGELOGS[0]) };
-  return [...retired.errors, ...FEATURES.flatMap((file) => checkChecklistChange(before(file), after(file), file, retiredHere, retired.ids, context))];
+  return [...retired.errors, ...FEATURES.map((file, korean) => checkChecklistChange(languageText(before, names, Boolean(korean)),
+    languageText(after, names, Boolean(korean)), file, retiredHere, retired.ids, context)).flat()];
 }
 
 /**
@@ -345,7 +362,7 @@ function changeViolations(before, after, commit = null) {
 function carriedIdentifiers(repository, range) {
   const match = range.match(/^(\S+)\.\.(\S+)$/);
   if (!match || range.includes("...")) return null;
-  const log = execFileSync("git", ["log", "-p", "--format=", "--root", match[1], "--", ...FEATURES], { cwd: repository, encoding: "utf8", maxBuffer: 1 << 30 });
+  const log = execFileSync("git", ["log", "-p", "--format=", "--root", match[1], "--", ...FEATURES, "docs/features"], { cwd: repository, encoding: "utf8", maxBuffer: 1 << 30 });
   const carried = new Set();
   for (const line of log.split("\n")) {
     const label = line.match(/^\+\s*- \[[^\]]*\] (.*)$/)?.[1];
@@ -365,11 +382,45 @@ function resolved(repository, revision) {
   }
 }
 
+/** The checklist files of the releases in the working tree of a repository. */
+function presentChecklists(repository) {
+  const folder = join(repository, "docs/features");
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder, { recursive: true }).map((file) => `docs/features/${file}`).filter((file) => RELEASE_CHECKLIST.test(file));
+}
+
+/**
+ * The identifiers that two checklist files of one language state, as `<first file>: duplicate checklist identifier <id>
+ * (also stated in <later file>)`, so the open checklist and the checklists of the releases state each item once.
+ */
+function crossChecklistViolations(repository) {
+  const names = new Set([...FEATURES, ...presentChecklists(repository)]);
+  return [false, true].flatMap((korean) => {
+    const first = new Map();
+    const errors = [];
+    for (const file of languageFiles(names, korean)) {
+      if (!existsSync(join(repository, file))) continue;
+      const seen = new Set();
+      for (const line of readFileSync(join(repository, file), "utf8").split("\n")) {
+        const label = line.match(/^\s*- \[[^\]]*\] (.*)$/)?.[1];
+        const id = label === undefined ? null : itemIdentifier(label).id;
+        if (!id || seen.has(id)) continue;
+        seen.add(id);
+        if (first.has(id)) errors.push(`${first.get(id)}: duplicate checklist identifier ${id} (also stated in ${file})`);
+        else first.set(id, file);
+      }
+    }
+    return errors;
+  });
+}
+
 /** The errors of the working tree against HEAD. */
 function workingTreeViolations(repository, message) {
   const head = resolved(repository, "HEAD");
   const present = (file) => (existsSync(join(repository, file)) ? readFileSync(join(repository, file), "utf8") : "");
-  return changeViolations(textOf(snapshot(repository, head)), present, { body: bodyOf(message), carried: carriedOnTarget(repository) });
+  const earlier = snapshot(repository, head);
+  const names = new Set([...earlier.keys(), ...presentChecklists(repository)]);
+  return changeViolations(textOf(earlier), present, { body: bodyOf(message), carried: carriedOnTarget(repository) }, names);
 }
 
 /** The body of a commit message: the lines after its subject, so that a subject alone names no identifier of the change. */
@@ -395,12 +446,13 @@ export function rangeDocViolations(repository, range) {
   let last = new Map();
   const errors = commits.flatMap((commit) => {
     const parent = resolved(repository, `${commit}^`);
-    const changed = git("diff-tree", "--root", "--no-commit-id", "--name-only", "-r", ...(parent ? [parent] : []), commit, "--", ...FEATURES, ...CHANGELOGS);
+    const changed = git("diff-tree", "--root", "--no-commit-id", "--name-only", "-r", ...(parent ? [parent] : []), commit, "--", ...RECORD_PATHS);
     if (!changed.trim()) return [];
     const before = snapshot(repository, parent, last);
     last = snapshot(repository, commit, before);
     const body = bodyOf(git("log", "-1", "--format=%B", commit));
-    return changeViolations(textOf(before), textOf(last), { body, carried }).map((error) => `${commit.slice(0, 12)}: ${error}`);
+    const names = new Set([...before.keys(), ...last.keys()]);
+    return changeViolations(textOf(before), textOf(last), { body, carried }, names).map((error) => `${commit.slice(0, 12)}: ${error}`);
   });
   return { commits: commits.length, errors };
 }
@@ -433,7 +485,7 @@ export function repositoryDocViolations(repository, message = null) {
       ...(termChecked(file) ? termViolations(text, file) : []),
       ...(/(?:^|\/)features(?:\.[a-z]+)?\.md$/.test(file) ? checklistViolations(text, file) : []),
     ];
-  }), ...(message === null ? [] : workingTreeViolations(repository, message))] };
+  }), ...crossChecklistViolations(repository), ...(message === null ? [] : workingTreeViolations(repository, message))] };
 }
 
 /** Checks the records of repository, or of each commit of range when a range is given, reports each violation, and returns the exit code. */

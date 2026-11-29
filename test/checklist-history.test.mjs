@@ -371,3 +371,29 @@ test("a test repository is its own when the environment names a foreign reposito
   const { folder, git } = repository(t);
   assert.equal(git("rev-parse", "--absolute-git-dir"), join(realpathSync(folder), ".git"));
 });
+
+test("an ended item that moves to the checklist of a release stays complete, and the checklists of all releases state an identifier once", (t) => {
+  const { folder, git, write, commit, root } = repository(t);
+  const release = (text) => {
+    mkdirSync(join(folder, "docs/features/v0.0.61"), { recursive: true });
+    writeFileSync(join(folder, "docs/features/v0.0.61/features.md"), text);
+    writeFileSync(join(folder, "docs/features/v0.0.61/features.ko.md"), text);
+    git("add", "docs");
+  };
+  write("");
+  release("- [o] F1 — P2: first\n");
+  assert.deepEqual(repositoryDocViolations(folder, "").errors, []);
+  commit("move ended items");
+  assert.deepEqual(rangeDocViolations(folder, `${root}..HEAD`).errors, []);
+  write("- [o] F1 — P2: first\n");
+  assert.deepEqual(repositoryDocViolations(folder, "").errors, [
+    "docs/features.md: duplicate checklist identifier F1 (also stated in docs/features/v0.0.61/features.md)",
+    "docs/features.ko.md: duplicate checklist identifier F1 (also stated in docs/features/v0.0.61/features.ko.md)",
+  ]);
+  write("");
+  release("");
+  assert.deepEqual(repositoryDocViolations(folder, "").errors, [
+    "docs/features.md: completed checklist item F1 must remain complete; add a linked follow-up identifier",
+    "docs/features.ko.md: completed checklist item F1 must remain complete; add a linked follow-up identifier",
+  ]);
+});

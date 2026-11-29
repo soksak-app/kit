@@ -68,6 +68,9 @@ function unavailableEvidenceErrors(label, file, line, id, korean) {
   return errors;
 }
 
+/** The states of an item that has not ended: waiting, active and held. */
+const OPEN_STATES = new Set([" ", "~", "!"]);
+
 /** The Cause value of a held label, in the language of its file: the text between `Cause:` and `Retry when:`, or `원인:` and `재시도 조건:`. */
 function holdCause(label, korean) {
   return label.match(korean ? /원인:\s*(.*?)\s+재시도 조건:/u : /Cause:\s*(.*?)\s+Retry when:/i)?.[1]?.trim();
@@ -80,6 +83,9 @@ export function namesIdentifier(text, id) {
 
 export function checklist(text, file, errors) {
   const entries = [], identifiers = new Map();
+  // The items above the current line, outermost first: an item is below every earlier item whose indent is smaller and that no
+  // item of a smaller or equal indent ends.
+  const above = [];
   const lines = text.split("\n");
   for (const [index, line] of lines.entries()) {
     const match = line.match(/^(\s*)- \[([^\]]*)\] (.*)$/);
@@ -124,6 +130,12 @@ export function checklist(text, file, errors) {
     // An identifier that two lines state is refused whatever its form, with the line of its first statement.
     if (id && identifiers.has(id)) errors.push(`${file}:${index + 1}: duplicate checklist identifier ${id} (first stated on line ${identifiers.get(id)})`);
     if (id && !identifiers.has(id)) identifiers.set(id, index + 1);
+    // A closed item ends only after every item below it ended, so an open item below a closed one is refused at each depth.
+    while (above.length && above.at(-1).indent >= indent.length) above.pop();
+    const closedAbove = above.find((item) => item.state === "o" || item.state === "-");
+    // default: an item without an identifier is named by that fact in the error.
+    if (closedAbove && OPEN_STATES.has(state)) errors.push(`${file}:${index + 1}: closed checklist item ${closedAbove.id ?? "without an identifier"} holds the open item ${id ?? "without an identifier"}; close each item below it first`);
+    above.push({ id, indent: indent.length, state });
     entries.push({ id, indent: indent.length, state, label });
   }
   return entries;
