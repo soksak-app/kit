@@ -17,8 +17,8 @@ test("a tag of the declared version holds the release", () => {
 });
 
 test("an item that is waiting, active or bypassed does not hold the release and is carried into the next version", () => {
-  const text = "- [ ] F1 — P0: a\n- [~] F2 — P0: b\n  - [!] F2-1 — P1: c. Cause: no runner. Retry when: a runner exists\n";
-  assert.deepEqual(decision(text), { release: true, version: "0.0.3", reasons: [], carried: ["F1 [ ]", "F2 [~]", "F2-1 [!]"] });
+  const text = "- [ ] F1 — P0: a\n- [~] F2 — P0: b. Remains: r\n  - [~] F2-1 — P1: c. Remains: r\n- [!] F3 — P1: d. Cause: no runner. Retry when: a runner exists\n";
+  assert.deepEqual(decision(text), { release: true, version: "0.0.3", reasons: [], carried: ["F1 [ ]", "F2 [~]", "F2-1 [~]", "F3 [!]"] });
 });
 
 test("an open item without an identifier and a checklist error are errors, not a release", () => {

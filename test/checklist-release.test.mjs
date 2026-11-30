@@ -7,8 +7,8 @@ import { removeTemporaryFolders, temporaryFolder } from "./temporary-folder.mjs"
 
 after(removeTemporaryFolders);
 
-const EN = "# Features\n\n[한국어](features.ko.md)\n\n- [ ] F3 — waiting\n- [o] F2 — done\n  - [o] F2-1 — done child\n- [~] F1 — active\n  - [o] F1-1 — done child of an open root\n- [-] F0 — Closed: reason\n";
-const KO = "# 기능\n\n[English](features.md)\n\n- [ ] F3 — 대기\n- [o] F2 — 완료\n  - [o] F2-1 — 완료된 자식\n- [~] F1 — 진행\n  - [o] F1-1 — 열린 최상위의 완료된 자식\n- [-] F0 — Closed: 이유\n";
+const EN = "# Features\n\n[한국어](features.ko.md)\n\n- [ ] F3 — waiting\n- [o] F2 — done\n  - [o] F2-1 — done child\n- [ ] F1 — open\n  - [o] F1-1 — done child of an open root\n- [-] F0 — Closed: reason\n";
+const KO = "# 기능\n\n[English](features.md)\n\n- [ ] F3 — 대기\n- [o] F2 — 완료\n  - [o] F2-1 — 완료된 자식\n- [ ] F1 — 열림\n  - [o] F1-1 — 열린 최상위의 완료된 자식\n- [-] F0 — Closed: 이유\n";
 
 function repository(en = EN, ko = KO) {
   const folder = temporaryFolder("kit-release-checklist-");
@@ -22,7 +22,7 @@ test("a move of the ended items moves each tree whose items all ended to the che
   const folder = repository();
   assert.deepEqual(moveEndedItems(folder, "v0.0.61"), ["F2", "F0"]);
   const read = (file) => readFileSync(join(folder, file), "utf8");
-  assert.equal(read("docs/features.md"), "# Features\n\n[한국어](features.ko.md)\n\n- [ ] F3 — waiting\n- [~] F1 — active\n  - [o] F1-1 — done child of an open root\n");
+  assert.equal(read("docs/features.md"), "# Features\n\n[한국어](features.ko.md)\n\n- [ ] F3 — waiting\n- [ ] F1 — open\n  - [o] F1-1 — done child of an open root\n");
   assert.equal(read("docs/features/v0.0.61/features.md"), "# Features of v0.0.61\n\n[한국어](features.ko.md)\n\nThe items that ended before the release v0.0.61.\n\n- [o] F2 — done\n  - [o] F2-1 — done child\n- [-] F0 — Closed: reason\n");
   assert.match(read("docs/features/v0.0.61/features.ko.md"), /- \[o\] F2 — 완료\n {2}- \[o\] F2-1 — 완료된 자식\n- \[-\] F0 — Closed: 이유\n$/);
   const before = ["docs/features.md", "docs/features.ko.md", "docs/features/v0.0.61/features.md", "docs/features/v0.0.61/features.ko.md"].map(read);

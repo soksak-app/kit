@@ -82,7 +82,7 @@ export function namesIdentifier(text, id) {
 }
 
 export function checklist(text, file, errors) {
-  const entries = [], identifiers = new Map();
+  const entries = [], identifiers = new Map(), rows = [];
   // The items above the current line, outermost first: an item is below every earlier item whose indent is smaller and that no
   // item of a smaller or equal indent ends.
   const above = [];
@@ -135,8 +135,25 @@ export function checklist(text, file, errors) {
     const closedAbove = above.find((item) => item.state === "o" || item.state === "-");
     // default: an item without an identifier is named by that fact in the error.
     if (closedAbove && OPEN_STATES.has(state)) errors.push(`${file}:${index + 1}: closed checklist item ${closedAbove.id ?? "without an identifier"} holds the open item ${id ?? "without an identifier"}; close each item below it first`);
+    // An active item is work in progress, so it states what remains, in the one term of its language.
+    if (state === "~") {
+      const korean = file.endsWith(".ko.md");
+      const remains = korean ? /남은 것:\s*\S/u : /Remains:\s*\S/;
+      // default: an item without an identifier is named by that fact in the error.
+      if (!remains.test(label)) errors.push(`${file}:${index + 1}: active checklist item ${id ?? "without an identifier"} states no remaining work with \`${korean ? "남은 것:" : "Remains:"}\``);
+    }
     above.push({ id, indent: indent.length, state });
     entries.push({ id, indent: indent.length, state, label });
+    rows.push({ line: index + 1, id, indent: indent.length, state });
+  }
+  // A parent is active only while an item directly below it is active; an active item without items below it is active work itself.
+  for (const [i, row] of rows.entries()) {
+    if (row.state !== "~" || i + 1 >= rows.length || rows[i + 1].indent <= row.indent) continue;
+    const childIndent = rows[i + 1].indent;
+    let active = false;
+    for (let j = i + 1; j < rows.length && rows[j].indent > row.indent; j += 1) if (rows[j].indent === childIndent && rows[j].state === "~") active = true;
+    // default: an item without an identifier is named by that fact in the error.
+    if (!active) errors.push(`${file}:${row.line}: active checklist item ${row.id ?? "without an identifier"} holds no active item below it`);
   }
   return entries;
 }

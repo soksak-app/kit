@@ -96,7 +96,7 @@ test("a closed item states Closed: and its reason, and a Closed: without a reaso
 });
 
 test("a closed checklist item holds no open item below it, at any depth and in both languages", () => {
-  const text = "- [o] F1 — P1: parent\n  - [o] F1-1 — done child\n  - [!] F1-2 — held child. Cause: c. Retry when: r\n    - [ ] F1-2-1 — waiting grandchild\n- [-] F2 — Closed: reason\n  - [~] F2-1 — active child\n- [~] F3 — open parent\n  - [o] F3-1 — done child\n";
+  const text = "- [o] F1 — P1: parent\n  - [o] F1-1 — done child\n  - [!] F1-2 — held child. Cause: c. Retry when: r\n    - [ ] F1-2-1 — waiting grandchild\n- [-] F2 — Closed: reason\n  - [~] F2-1 — active child. Remains: r\n- [ ] F3 — open parent\n  - [o] F3-1 — done child\n";
   const errors = [];
   checklist(text, "docs/features.md", errors);
   assert.deepEqual(errors, [
@@ -104,4 +104,30 @@ test("a closed checklist item holds no open item below it, at any depth and in b
     "docs/features.md:4: closed checklist item F1 holds the open item F1-2-1; close each item below it first",
     "docs/features.md:6: closed checklist item F2 holds the open item F2-1; close each item below it first",
   ]);
+});
+
+// An active item is work in progress: it states what remains, and a parent is active only while a child is active.
+test("an active item states what remains with `Remains:` or `남은 것:`", () => {
+  const errors = [];
+  checklist("- [~] F1 — P1: text. Remains: the check.\n- [~] F2 — P1: text, with no statement.\n- [~] F3 — P1: text. Remaining: the check.\n", "docs/features.md", errors);
+  checklist("- [~] F1 — P1: 글. 남은 것: 검사.\n- [~] F2 — P1: 글. 남은 일: 검사.\n", "docs/features.ko.md", errors);
+  assert.deepEqual(errors, [
+    "docs/features.md:2: active checklist item F2 states no remaining work with `Remains:`",
+    "docs/features.md:3: active checklist item F3 states no remaining work with `Remains:`",
+    "docs/features.ko.md:2: active checklist item F2 states no remaining work with `남은 것:`",
+  ]);
+});
+
+test("an active parent holds an active child", () => {
+  const errors = [];
+  checklist([
+    "- [~] F1 — P1: text. Remains: F1-1.",
+    "  - [~] F1-1 — P1: text. Remains: the check.",
+    "- [~] F2 — P1: text. Remains: F2-1.",
+    "  - [ ] F2-1 — P1: text.",
+    "  - [o] F2-2 — P1: text.",
+    "- [~] F3 — P1: text without children. Remains: the check.",
+    "",
+  ].join("\n"), "docs/features.md", errors);
+  assert.deepEqual(errors, ["docs/features.md:3: active checklist item F2 holds no active item below it"]);
 });

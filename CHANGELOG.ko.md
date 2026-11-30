@@ -3,6 +3,7 @@
 [English](CHANGELOG.md)
 
 ## 미출시
+- KR66: `sok-check docs`가 `남은 것:`(`Remains:`)을 적지 않은 active checklist 항목과, 아래에 active 항목이 없는 active 부모를 거부해요.
 - KR62: `sok-check docs`는 commit을 지정한 `package.json`, `Cargo.toml`, `go.mod` dependency를 거부하므로, 저장소 사이 관계는 release tag 이름이다.
 - KR65: `sok-check move-ended-items`는 옮겨진 항목의 각 상대 link target을 release checklist의 폴더에서 본 이름으로 바꾼다.
 - KR64: `sok-check docs`는 features 파일의 checklist 문법 오류를 모두 보고하며, 아래에 열린 항목을 가진 닫힌 항목도 보고한다.

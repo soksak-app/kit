@@ -3,6 +3,7 @@
 [한국어](CHANGELOG.ko.md)
 
 ## Unreleased
+- KR66: `sok-check docs` refuses an active checklist item that states no `Remains:` (`남은 것:`), and an active parent without an active item below it.
 - KR62: `sok-check docs` refuses a `package.json`, `Cargo.toml` or `go.mod` dependency that names a commit, so a relation between repositories is a release tag name.
 - KR65: `sok-check move-ended-items` names each relative link target of a moved item from the folder of the release checklist.
 - KR64: `sok-check docs` reports every error of the checklist grammar of a features file, including a closed item that holds an open item below it.
