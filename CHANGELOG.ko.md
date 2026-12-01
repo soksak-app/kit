@@ -45,7 +45,7 @@
 - KR29: term 목록이 `card`, 하나 이상의 탭이 콘텐츠를 담는 `content card`(window sidebar와 대비), 그리고 프로젝트의 projects.json에 저장되는 카드 배치 하나인 `space`를 정의한다. `card`는 space 배치의 사각형으로서 content card 또는 window sidebar다. Red: card, content card, space term test가 실패했다. Green: 통과한다.
 - KR28: 용어 목록이 core 설정 `sidebarOrder`가 담는 네 변의 순서인 `sidebar order`를 정의하고 `dock order`와 `edge order`를 거부하며, `sidebar instance`는 `left`, `right`, `top`, `bottom`, `cardId:side`를 나열한다.
 
-- KR26: 기록 검사는 invalid pointer found on stack 같은 기술적 진단과 파일 위치의 사실을 허용하며 Markdown·주석 경계·날짜·수동 결함 주어·found-while 절의 발견 경위 검사는 유지한다. 소유 회귀 사례와 kit test 120개가 통과한다. 이 수정은 아직 공개 릴리스에 포함되지 않았다.
+- KR26: 기록 검사는 invalid pointer found on stack 같은 기술적 진단과 파일 위치의 사실을 허용하며 Markdown·주석 경계·날짜·수동 결함 주어·found-while 절의 발견 경위 검사는 유지한다. 소유 회귀 사례와 kit test 120개가 통과한다. 이 수정은 릴리스 v0.0.18로 공개되었다.
 
 - KR25: CI는 push된 범위를 `make check-push`로 검사하므로 이전 이름 `records` 대신 Makefile의 검사를 실행하고, `sok-check commands`는 변수도 정하는 make 줄의 target을 검사한다.
 - KR16: 범위 검사는 각 blob을 한 번 읽고 각 text를 한 번 parse하므로 시간이 절반으로 준다. peak memory는 macOS allocator의 large block cache이고 그대로다.
