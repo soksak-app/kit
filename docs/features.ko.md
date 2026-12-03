@@ -2,6 +2,7 @@
 
 [English](features.md)
 
+- [ ] KR67 — P0: v0.0.20 이후의 commit을 0.0.21로 릴리즈하며, KR62부터 KR66까지 싣는다. Expected: package.json은 0.0.21을 선언하고 release workflow가 tag v0.0.21을 게시한다.
 - [o] KR66 — P1, core F1729에 연결: `sok-check docs`는 진행 중인 작업이 아닌 active checklist 항목을 거부한다. 입력: 남은 작업을 적지 않은 active 항목, 그리고 아래 항목이 모두 대기, 보류, 종료인 active 부모. 변경 전 동작: checklist reader가 둘 다 받아들여서, checklist가 active 행 179개를 셌고 그 대부분은 어떤 작업도 진행하지 않았다. 기대: active 항목은 `남은 것:`(영어는 `Remains:`)으로 남은 것을 적고, active 부모는 바로 아래에 active 항목을 가진다. 오류는 파일, 줄, 항목을 이름 짓는다. Red: `an active item states what remains with `Remains:` or `남은 것:``과 `an active parent holds an active item below it`이 실패했다. Green: 둘 다 kit의 다른 test 172개와 함께 통과한다. 다음 kit 릴리스에 포함된다.
 - [o] KR65 — P1, KR63 후속: 옮겨진 항목은 상대 link를 유지한다. 입력: `docs/`에서 `spec/<file>.md#<anchor>`를 link하는 항목의 checklist에 대한 `sok-check move-ended-items`. 변경 전 동작: 옮겨진 줄이 target을 그대로 두어 `docs/features/<release>/`에서는 파일을 가리키지 못했고, record 검사가 각각을 없는 link target으로 보고했다. 지금 동작: 옮기기는 각 상대 target을 release 폴더에서 본 이름(`../../<target>`)으로 바꾸고, scheme이 있는 target, anchor만 있는 target, 절대 경로, code span은 그대로 둔다. Red: 옮기기의 상대 link 시험이 실패했다. Green: `npm test`가 169개 시험 중 169개를 통과한다.
 - [o] KR64 — P1, KR63 후속: `sok-check docs`는 features 파일의 checklist 문법 오류를 모두 보고한다. 입력: 닫힌 항목 아래에 열린 항목이 있는 checklist. 변경 전 동작: record 검사는 features 파일의 중복 identifier만 보고했으므로 KR63의 규칙은 release gate에서만 지켜졌다. 지금 동작: `checklistViolations`는 `checklist()`의 오류를 돌려주며, 거기에는 중복, 잘못된 상태, 불완전한 보류와 닫힘 기록, 닫힌 항목 아래의 열린 항목이 들어 있다. Red: 닫힌 항목 아래 열린 자식의 record 검사 시험이 오류를 찾지 못했다. Green: `npm test`가 168개 시험 중 168개를 통과한다.
