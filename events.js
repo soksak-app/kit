@@ -12,18 +12,31 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 
-const SOURCE_EXTENSIONS = /\.(go|rs|m|js|mjs|cjs)$/;
+const SOURCE_EXTENSIONS = /\.(go|rs|m|c|h|js|mjs|cjs)$/;
 // A source that emits an event is not a test, a fixture, a generated frontend or a script of this repository.
-const NOT_SOURCES = /(^|\/)(tests?|fixtures|node_modules|dist|benches|scripts)\/|\/src\/frontend\/|\.test\.mjs$|_test\.(go|rs|m)$/;
+const NOT_SOURCES = /(^|\/)(tests?|fixtures|node_modules|dist|benches|scripts)\/|\/src\/frontend\/|\.test\.mjs$|_test\.(go|rs|m|c)$/;
 
 const LEVELS = ['error', 'warn', 'info', 'debug', 'trace'];
 const CLASSES = ['lifecycle', 'input', 'call', 'io', 'frame'];
 const CATALOG_SCHEMA = 3;
 const fieldSchemaAjv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false });
-const LANGUAGES = { go: 'go', rs: 'rs', m: 'm', js: 'js', mjs: 'js', cjs: 'js' };
+const LANGUAGES = { go: 'go', rs: 'rs', m: 'm', c: 'c', h: 'c', js: 'js', mjs: 'js', cjs: 'js' };
 const FORWARDED = 'forwarded';
 // A marker comment lies on the line of an emit whose name is built, or at most this many lines above it.
 const MARKER_REACH = 5;
+
+// The entrances of the native library, whose Objective-C sources (macOS) and C sources and headers (Linux) store events through the
+// same functions.
+const NATIVE_ENTRANCES = [
+  { re: /\bsp_event\s*\(/g, class: 0, level: 1, event: 2, fields: 3 },
+  { re: /\bsp_event_cids\s*\(/g, class: 0, level: 1, event: 2, fields: 4 },
+  // The internal entrance of the ring, which stores the events that the library reports about itself without asking the gate.
+  { re: /\bpushEvent\s*\(/g, class: 0, level: 1, event: 2, fields: 4 },
+  { re: /\bstoreRecord\s*\(/g, level: 0, event: 1 },
+  { re: /\bsp_log_error\s*\(/g, fixed: 'error', name: 'native.record.error', event: 0 },
+  { re: /\bsp_log_info\s*\(/g, fixed: 'info', name: 'native.record.info', event: 0 },
+  { re: /\bemit\s*\(/g, class: 0, fixed: 'info', event: 1, fields: 2, only: /(^|\/)activity_observers\.(m|c)$/ },
+];
 
 /**
  * The entrances that store an event, by language. `level`, `event` and `fields` are the positions of the arguments of the
@@ -59,16 +72,8 @@ const ENTRANCES = {
     { re: /\bruntime\.log\.(error|warn|info|debug|trace)\s*\(/g, levelGroup: 1, relative: true, event: 0, fields: 1, contextFields: ['surface'] },
     { re: /\bruntime\.log\[[^\]]+\]\s*\(/g, relative: true, event: 0, fields: 1, contextFields: ['surface'] },
   ],
-  m: [
-    { re: /\bsp_event\s*\(/g, class: 0, level: 1, event: 2, fields: 3 },
-    { re: /\bsp_event_cids\s*\(/g, class: 0, level: 1, event: 2, fields: 4 },
-    // The internal entrance of the ring, which stores the events that the library reports about itself without asking the gate.
-    { re: /\bpushEvent\s*\(/g, class: 0, level: 1, event: 2, fields: 4 },
-    { re: /\bstoreRecord\s*\(/g, level: 0, event: 1 },
-    { re: /\bsp_log_error\s*\(/g, fixed: 'error', name: 'native.record.error', event: 0 },
-    { re: /\bsp_log_info\s*\(/g, fixed: 'info', name: 'native.record.info', event: 0 },
-    { re: /\bemit\s*\(/g, class: 0, fixed: 'info', event: 1, fields: 2, only: /(^|\/)activity_observers\.m$/ },
-  ],
+  m: NATIVE_ENTRANCES,
+  c: NATIVE_ENTRANCES,
 };
 // The text before the name of a call on its line when the call is the definition of the function.
 const DEFINITION_PREFIX = {
@@ -76,6 +81,7 @@ const DEFINITION_PREFIX = {
   rs: /\bfn\s+$/,
   js: /\bfunction\s+$/,
   m: /^\s*(static\s+)?(void|bool|BOOL)\s+$/,
+  c: /^\s*(static\s+)?(void|bool)\s+$/,
 };
 const CLASS_TOKEN = /\bSP_CLASS_(LIFECYCLE|INPUT|CALL|IO|FRAME)\b/;
 const LEVEL_TOKEN = /\bLevel(Error|Warn|Info|Debug|Trace)\b|\bLevel::(Error|Warn|Info|Debug|Trace)\b|\bSP_EVENT_(ERROR|WARN|INFO|DEBUG|TRACE)\b|["'`](error|warn|info|debug|trace)["'`]/g;
@@ -83,6 +89,8 @@ const FIELD_OBJECT = {
   go: /^map\[string\](?:any|string|interface\{\})\s*\{/,
   rs: /^&?(?:to_raw_value\(&)?(?:serde_json::)?json!\s*\(\s*\{/,
   m: /^@\{/,
+  // C has no object literal: a C site gives its fields as a JSON text or a builder, which name no keys that the check reads.
+  c: /(?!)/,
   // A builder `() => ({...})` holds the fields of the event as the object it returns.
   js: /^(?:\(\s*\)\s*=>\s*\(\s*)?\{/,
 };

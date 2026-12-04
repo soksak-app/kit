@@ -484,6 +484,41 @@ test('the event source exclude removes a vendored file before the catalog check 
   assert.deepEqual(checker.catalogReport(repository, 'docs/events.json', 'event-sources.json').findings, []);
 });
 
+test('the C sources and headers of the native library are tracked sources, and their emit sites emit declared events', (t) => {
+  const repository = mkdtempSync(join(tmpdir(), 'event-sources-'));
+  t.after(() => rmSync(repository, { recursive: true, force: true }));
+  const git = (...args) => assert.equal(spawnSync('git', args, { cwd: repository }).status, 0);
+  git('init', '-q');
+  mkdirSync(join(repository, 'docs'));
+  mkdirSync(join(repository, 'native', 'include'), { recursive: true });
+  mkdirSync(join(repository, 'native', 'src'));
+  const events = {
+    'native.webview.page_focus_refused': { layer: 'native', class: 'input', level: 'debug', fields: fieldSchema({}, []) },
+    'native.record.<level>': { layer: 'native', class: 'lifecycle', level: ['error', 'info'], fields: fieldSchema({'where': { type: 'string' }, 'text': { type: 'string' }}, ['where', 'text']) },
+    'native.observe.failed': { layer: 'native', class: 'lifecycle', level: 'error', fields: fieldSchema({}, []) },
+  };
+  writeFileSync(join(repository, 'docs', 'events.json'), JSON.stringify({ schema: 3, layers: ['native'], events }));
+  // A declaration in a header and the definition of an entrance are no emit sites.
+  writeFileSync(join(repository, 'native', 'include', 'event_ring.h'), 'bool sp_event(uint8_t eventClass, uint8_t level, const char *name, const char *fields_json);\nvoid sp_log_error(const char *where, const char *text);\n');
+  writeFileSync(join(repository, 'native', 'src', 'webview_input.c'), [
+    'static bool pushEvent(uint8_t eventClass, uint8_t level, const char *name, const char *cids, const char *fields_json, bool gated) {',
+    '    return true;',
+    '}',
+    'static void refuse(void) {',
+    '    sp_event(SP_CLASS_INPUT, SP_EVENT_DEBUG, "native.webview.page_focus_refused", "{}");',
+    '    pushEvent(SP_CLASS_LIFECYCLE, SP_EVENT_ERROR, "native.observe.failed", "", "{}", false);',
+    '    sp_log_error("where", "text");',
+    '    sp_log_info("where", "text");',
+    '}',
+    '',
+  ].join('\n'));
+  git('add', 'docs/events.json', 'native');
+  assert.deepEqual([...checker.trackedSources(repository).keys()].sort(), ['native/include/event_ring.h', 'native/src/webview_input.c']);
+  const report = checker.catalogReport(repository, 'docs/events.json');
+  assert.deepEqual(report.findings, []);
+  assert.equal(report.sites, 'c 4 literal 0 built');
+});
+
 // A plugin stores its events through `context.runtime.log` (docs/spec/plugins.md#logging): the call names the event without the
 // prefix `plugin.<plugin>.`, so the check resolves it against the one plugin id of the catalog.
 test('runtime.log entrances of plugin events are resolved by the plugin prefix', () => {
@@ -613,7 +648,7 @@ test('an emitter is an event of its function for the event source check, and a r
 
 test('a declaration of emitters outside the form is an error naming the file, the language and the emitter', () => {
   const parse = (emitters) => () => checker.parseEventSources('event-sources.json', JSON.stringify({ emitters }));
-  assert.throws(parse({ cobol: [] }), /^Error: event-sources\.json: emitters names the language cobol, which is not one of go, rs, m, js/);
+  assert.throws(parse({ cobol: [] }), /^Error: event-sources\.json: emitters names the language cobol, which is not one of go, rs, m, c, js/);
   assert.throws(parse({ rs: {} }), /event-sources\.json: emitters\.rs is not a list/);
   assert.throws(parse({ rs: [{ call: 'emit-for', level: 0, event: 1 }] }), /event-sources\.json: emitters\.rs\[0\]: call "emit-for" is not an identifier/);
   assert.throws(parse({ rs: [{ call: 'emit', level: 0, event: 1, shape: 1 }] }), /event-sources\.json: emitters\.rs\[0\]: has the key shape, which is not one of/);

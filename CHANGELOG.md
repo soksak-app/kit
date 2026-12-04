@@ -3,6 +3,7 @@
 [한국어](CHANGELOG.ko.md)
 
 ## Unreleased
+- KR68: `sok-check events` reads `.c` and `.h` files as sources of the language `c`, whose entrances are those of the native library, so an event that a C source emits counts as emitted. Red: the C source test of `test/events.test.mjs` failed, since `trackedSources` returned no file. Green: `node --test test/events.test.mjs` passes 40 of 40 tests.
 - KR67: Release 0.0.21.
 - KR66: `sok-check docs` refuses an active checklist item that states no `Remains:` (`남은 것:`), and an active parent without an active item below it.
 - KR62: `sok-check docs` refuses a `package.json`, `Cargo.toml` or `go.mod` dependency that names a commit, so a relation between repositories is a release tag name.
