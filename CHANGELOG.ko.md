@@ -3,6 +3,7 @@
 [English](CHANGELOG.md)
 
 ## 미출시
+- KR69: 0.0.22를 릴리즈한다.
 - KR68: `sok-check events`는 `.c`와 `.h` 파일을 native library의 entrance를 가진 language `c`의 source로 읽으므로, C source가 emit하는 event는 emit된 것으로 센다. Red: `test/events.test.mjs`의 C source 시험이 `trackedSources`가 파일을 하나도 돌려주지 않아 실패했다. Green: `node --test test/events.test.mjs`가 40개 시험 중 40개를 통과한다.
 - KR67: 0.0.21을 릴리즈한다.
 - KR66: `sok-check docs`가 `남은 것:`(`Remains:`)을 적지 않은 active checklist 항목과, 아래에 active 항목이 없는 active 부모를 거부해요.
