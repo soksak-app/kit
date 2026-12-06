@@ -1,11 +1,11 @@
 name: release
 # build-machine: skip smoke reason=the kit is a set of checks; its tests run them
 
-# A push to main runs the checks once (ci.yml), and the release gate of this kit releases the version that package.json
-# declares when the remote has no tag of it.
+# A person starts a release with `gh workflow run release.yml -R soksak-app/kit --ref main`; a push starts no release.
+# The run runs the checks (ci.yml), and the release gate of this kit releases the version that package.json declares when
+# the remote has no tag of it.
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read

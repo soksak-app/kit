@@ -3,6 +3,7 @@
 [English](CHANGELOG.md)
 
 ## 미출시
+- KR70: main push는 검사만 실행한다. 사람이 `gh workflow run release.yml -R soksak-app/kit --ref main`으로 release를 시작한다.
 - KR69: 0.0.22를 릴리즈한다.
 - KR68: `sok-check events`는 `.c`와 `.h` 파일을 native library의 entrance를 가진 language `c`의 source로 읽으므로, C source가 emit하는 event는 emit된 것으로 센다. Red: `test/events.test.mjs`의 C source 시험이 `trackedSources`가 파일을 하나도 돌려주지 않아 실패했다. Green: `node --test test/events.test.mjs`가 40개 시험 중 40개를 통과한다.
 - KR67: 0.0.21을 릴리즈한다.

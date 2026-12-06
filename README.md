@@ -12,3 +12,7 @@ make install-hooks
 make test
 make check
 ```
+
+## Release
+
+A push to `main` and a pull request run the checks of `.github/workflows/ci.yml`, and a push releases nothing. A person starts a release after verifying it locally with `gh workflow run release.yml -R soksak-app/kit --ref main`; the run runs the same checks, and the release gate releases the version that `package.json` declares only when the remote has no tag of it.
