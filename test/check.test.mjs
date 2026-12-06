@@ -64,6 +64,38 @@ test("commits checks a message file", (t) => {
   assert.equal(run(["commits", join(path, "bad")]).status, 1);
 });
 
+// A published commit is kept, so a range that holds a published commit whose message breaks the form names it in
+// kept-commits.txt of the repository, with the reason, and the range check passes over it (KR72).
+test("commits passes over a published commit that kept-commits.txt names, and refuses one that it does not name (KR72)", (t) => {
+  const path = folder(t);
+  const git = (...args) => execFileSync("git", ["-c", "user.name=test", "-c", "user.email=test@example.com", ...args], { cwd: path, encoding: "utf8" }).trim();
+  git("init", "-q", "-b", "main");
+  git("commit", "-q", "--allow-empty", "-m", GOOD);
+  git("tag", "v0.0.1");
+  git("commit", "-q", "--allow-empty", "-m", "docs(features): Close an item (#KR7)");
+  const kept = git("rev-parse", "HEAD");
+  git("commit", "-q", "--allow-empty", "-m", GOOD);
+  const refused = run(["commits", "v0.0.1..HEAD"], path);
+  assert.equal(refused.status, 1);
+  assert.match(refused.stderr, new RegExp(`^${kept.slice(0, 12)}: a blank line and a non-empty body must follow the subject$`, "m"));
+  writeFileSync(join(path, "kept-commits.txt"), `# Published commits whose messages are kept as they are.\n\n${kept} published without a body\n`);
+  const passed = run(["commits", "v0.0.1..HEAD"], path);
+  assert.equal(passed.status, 0, passed.stderr);
+  assert.equal(passed.stdout, "Commit message checks passed: 1 messages, 1 kept by kept-commits.txt\n");
+});
+
+test("a line of kept-commits.txt without a full commit id and a reason is an error with its line (KR72)", (t) => {
+  const path = folder(t);
+  execFileSync("git", ["init", "-q", "-b", "main"], { cwd: path });
+  execFileSync("git", ["-c", "user.name=test", "-c", "user.email=test@example.com", "commit", "-q", "--allow-empty", "-m", GOOD], { cwd: path });
+  for (const line of ["c1f3e9f208a4 short id", `${"a".repeat(40)}`]) {
+    writeFileSync(join(path, "kept-commits.txt"), `${line}\n`);
+    const result = run(["commits", "HEAD"], path);
+    assert.equal(result.status, 1, line);
+    assert.equal(result.stderr, "kept-commits.txt:1: a line is a full commit id and the reason its message is kept\n");
+  }
+});
+
 test("docs checks the repository that it names and the current folder without one", (t) => {
   const path = folder(t);
   execFileSync("git", ["init", "-q"], { cwd: path });

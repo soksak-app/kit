@@ -1,0 +1,2 @@
+# Published commits whose messages break the commit form; a published commit is kept, so the range check passes over them.
+c1f3e9f208a4fd579b1bc35e1a61e74dba69af9c published without a body after the 0.0.22 release
