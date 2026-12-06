@@ -534,7 +534,9 @@
       "rejected": [
         "session owner"
       ],
-      "allowed": []
+      "allowed": [
+        "session-owner"
+      ]
     },
     {
       "term": "snapshot in transit",

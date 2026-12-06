@@ -153,6 +153,14 @@ test("a rejected synonym joined inside an identifier is reported", () => {
   assert.deepEqual(termViolations("import \"archive/tar\"; let reader = tar::Archive::new(data);", "a.rs"), []);
 });
 
+// Claude Code names a record type of its transcripts session-owner, so a reader of those transcripts holds the name without
+// using the rejected synonym of owner (KR74).
+test("the transcript record type session-owner of Claude Code is an allowed name, and the synonym session owner is refused (KR74)", () => {
+  assert.deepEqual(termViolations('const SILENT = new Set(["atis-latch", "session-owner", "last-prompt"]);', "a.js"), []);
+  assert.deepEqual(termViolations("The session owner resizes the session.", "a.md"),
+    ['a.md:1: rejected term "session owner", use "owner": session owner']);
+});
+
 test("a longer rejected synonym is reported once and a file name is not a use", () => {
   assert.deepEqual(termViolations("Writes a plugin package archive.", "a.md"),
     ['a.md:1: rejected term "plugin package archive", use "release": plugin package archive']);

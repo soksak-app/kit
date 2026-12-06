@@ -3635,7 +3635,6 @@ corpus.txt:2261: rejected term "session owner", use "owner": session owners
 corpus.txt:2262: rejected term "session owner", use "owner": SessionOwner
 corpus.txt:2263: rejected term "session owner", use "owner": sessionOwner
 corpus.txt:2264: rejected term "session owner", use "owner": session_owner
-corpus.txt:2265: rejected term "session owner", use "owner": session-owner
 corpus.txt:2266: rejected term "session owner", use "owner": SESSION OWNER
 corpus.txt:2268: rejected term "session owner", use "owner": session owner
 corpus.txt:2269: rejected term "session owner", use "owner": SESSION OWNERS
@@ -3645,11 +3644,9 @@ corpus.txt:2271: rejected term "session owner", use "owner": sessionowner
 corpus.txt:2272: rejected term "session owner", use "owner": session owner
 corpus.txt:2273: rejected term "session owner", use "owner": sessionowner
 corpus.txt:2273: rejected term "session owner", use "owner": session owners
-corpus.txt:2274: rejected term "session owner", use "owner": session-owner
 corpus.txt:2274: rejected term "session owner", use "owner": SessionOwner
 corpus.txt:2275: rejected term "session owner", use "owner": SESSION OWNER
 corpus.txt:2275: rejected term "session owner", use "owner": session owner
-corpus.txt:2276: rejected term "session owner", use "owner": session-owner
 corpus.txt:2276: rejected term "session owner", use "owner": sessionOwner
 corpus.txt:2277: rejected term "session owner", use "owner": SESSION OWNERS
 corpus.txt:2277: rejected term "session owner", use "owner": session owner
@@ -3662,13 +3659,11 @@ corpus.txt:2280: rejected term "session owner", use "owner": SessionOwner
 corpus.txt:2281: rejected term "session owner", use "owner": SESSION OWNERS
 corpus.txt:2281: rejected term "session owner", use "owner": SESSION OWNER
 corpus.txt:2282: rejected term "session owner", use "owner": sessionowner
-corpus.txt:2282: rejected term "session owner", use "owner": session-owner
 corpus.txt:2283: rejected term "session owner", use "owner": session_owner
 corpus.txt:2283: rejected term "session owner", use "owner": session owners
 corpus.txt:2284: rejected term "session owner", use "owner": SessionOwner
 corpus.txt:2284: rejected term "session owner", use "owner": SESSION OWNERS
 corpus.txt:2285: rejected term "session owner", use "owner": SessionOwner
-corpus.txt:2286: rejected term "session owner", use "owner": session-owner
 corpus.txt:2287: rejected term "session owner", use "owner": SessionOwner
 corpus.txt:2287: rejected term "session owner", use "owner": SessionOwner
 corpus.txt:2288: rejected term "session owner", use "owner": session owners

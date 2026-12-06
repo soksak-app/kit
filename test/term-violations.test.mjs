@@ -9,6 +9,6 @@ import { termViolations } from "../docs.js";
 test("the term violations of the pinned corpus are the recorded ones", () => {
   const corpus = readFileSync(new URL("./fixtures/term-violations.txt", import.meta.url), "utf8");
   const expected = readFileSync(new URL("./fixtures/term-violations.expected.txt", import.meta.url), "utf8").split("\n").filter(Boolean);
-  assert.equal(expected.length, 4925);
+  assert.equal(expected.length, 4920);
   assert.deepEqual(termViolations(corpus, "corpus.txt"), expected);
 });
