@@ -34,6 +34,7 @@
     "event-rules.json",
     "events.js",
     "github-stub.js",
+    "kept-commits.js",
     "release.js",
     "shipped-imports.js",
     "terms.json"

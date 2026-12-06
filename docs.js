@@ -1,12 +1,13 @@
 // Checks that records state only facts about the repository. Documents are checked on every line outside code blocks, and configuration files (workflow, Makefile) only on comment lines,
 // a link of a document to a heading of a local Markdown document must name a heading that the document has, and violations are reported as `path:line`.
 // Each repository checks its own records with this command. A closed item keeps its state unless the commit retires it,
-// renames it as a branch-only identifier, or holds it with its Cause in the commit body: the command compares the working tree with HEAD, and with --range it compares each commit of a range with its first
+// renames it as a branch-only identifier, or holds it with its Cause in the commit body: the command compares the working tree with HEAD, and with --range it compares each commit of a range, except the published commits that kept-commits.txt names (KR73), with its first
 // parent, because no pre-commit hook runs in a rebase and a tree in CI equals its HEAD.
 //
 //   sok-check docs [repository]
 //   sok-check docs --range <revision range> [repository]
 import { commitPinViolations } from "./commit-pins.js";
+import { KEPT_COMMITS, keptCommits } from "./kept-commits.js";
 import { checkChecklistChange, checklist, itemIdentifier, retiredChecklistItems } from "./checklist.js";
 import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
@@ -434,7 +435,12 @@ function carriedOnTarget(repository) {
  */
 export function rangeDocViolations(repository, range) {
   const git = (...args) => execFileSync("git", args, { cwd: repository, encoding: "utf8" });
-  const commits = git("rev-list", "--reverse", ...range.split(" ")).split("\n").filter(Boolean);
+  const kept = keptCommits(repository);
+  if (kept.errors.length) return { commits: 0, kept: 0, errors: kept.errors };
+  const all = git("rev-list", "--reverse", ...range.split(" ")).split("\n").filter(Boolean);
+  // A commit that kept-commits.txt names is published and kept, so its change is not judged; the next commit is judged
+  // against it as its parent.
+  const commits = all.filter((commit) => !kept.ids.has(commit));
   const carried = carriedIdentifiers(repository, range);
   // Only the snapshot of the last compared commit stays: it is usually the parent of the next commit.
   let last = new Map();
@@ -448,7 +454,7 @@ export function rangeDocViolations(repository, range) {
     const names = new Set([...before.keys(), ...last.keys()]);
     return changeViolations(textOf(before), textOf(last), { body, carried }, names).map((error) => `${commit.slice(0, 12)}: ${error}`);
   });
-  return { commits: commits.length, errors };
+  return { commits: commits.length, kept: all.length - commits.length, errors };
 }
 
 /**
@@ -490,12 +496,12 @@ export function checkDocs(repository, range, messageFile) {
   const root = resolve(repository ?? ".");
   if (range && messageFile !== undefined) throw new Error("docs: --range and --message are exclusive");
   if (range) {
-    const { commits, errors } = rangeDocViolations(root, range);
+    const { commits, kept, errors } = rangeDocViolations(root, range);
     if (errors.length) {
       process.stderr.write(errors.map((error) => `${error}\n`).join(""));
       return 1;
     }
-    process.stdout.write(`Checklist history checks passed: ${commits} commits\n`);
+    process.stdout.write(`Checklist history checks passed: ${commits} commits${kept ? `, ${kept} kept by ${KEPT_COMMITS}` : ""}\n`);
     return 0;
   }
   const message = messageFile === undefined ? null : readFileSync(resolve(messageFile), "utf8");

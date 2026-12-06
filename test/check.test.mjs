@@ -1,7 +1,7 @@
 import { after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -92,8 +92,38 @@ test("a line of kept-commits.txt without a full commit id and a reason is an err
     writeFileSync(join(path, "kept-commits.txt"), `${line}\n`);
     const result = run(["commits", "HEAD"], path);
     assert.equal(result.status, 1, line);
-    assert.equal(result.stderr, "kept-commits.txt:1: a line is a full commit id and the reason its message is kept\n");
+    assert.equal(result.stderr, "kept-commits.txt:1: a line is a full commit id and the reason the commit is kept\n");
   }
+});
+
+// kept-commits.txt is the one list of published commits that a range check passes over, so the checklist history of
+// docs --range passes over the commits that it names as well (KR73).
+test("docs --range passes over a published commit that kept-commits.txt names, and refuses one that it does not name (KR73)", (t) => {
+  const path = folder(t);
+  const git = (...args) => execFileSync("git", ["-c", "user.name=test", "-c", "user.email=test@example.com", ...args], { cwd: path, encoding: "utf8" }).trim();
+  git("init", "-q", "-b", "main");
+  mkdirSync(join(path, "docs"));
+  const features = (state) => writeFileSync(join(path, "docs", "features.md"), `# Features\n\n- [${state}] F1 — P2: An item. Cause: a reason. Retry when: a condition.\n`);
+  features("o");
+  git("add", ".");
+  git("commit", "-q", "-m", GOOD);
+  git("tag", "v0.0.1");
+  features("!");
+  git("commit", "-q", "-am", GOOD);
+  const kept = git("rev-parse", "HEAD");
+  features("o");
+  git("commit", "-q", "-am", GOOD);
+  const refused = run(["docs", "--range", "v0.0.1..HEAD", path]);
+  assert.equal(refused.status, 1);
+  assert.equal(refused.stderr, `${kept.slice(0, 12)}: docs/features.md: completed checklist item F1 must remain complete; add a linked follow-up identifier\n`);
+  writeFileSync(join(path, "kept-commits.txt"), `# Published commits that are kept as they are.\n\n${kept} set a completed item to held by mistake\n`);
+  const passed = run(["docs", "--range", "v0.0.1..HEAD", path]);
+  assert.equal(passed.status, 0, passed.stderr);
+  assert.equal(passed.stdout, "Checklist history checks passed: 1 commits, 1 kept by kept-commits.txt\n");
+  writeFileSync(join(path, "kept-commits.txt"), "c1f3e9f208a4 short id\n");
+  const malformed = run(["docs", "--range", "v0.0.1..HEAD", path]);
+  assert.equal(malformed.status, 1);
+  assert.equal(malformed.stderr, "kept-commits.txt:1: a line is a full commit id and the reason the commit is kept\n");
 });
 
 test("docs checks the repository that it names and the current folder without one", (t) => {
@@ -126,7 +156,7 @@ test("release reports an error of its input and exits with 1", (t) => {
 
 test("a check loads only its own module, so commits runs without an installed dependency and event source check names what is missing", (t) => {
   const path = folder(t);
-  for (const file of ["event-rules.json", "events.js", "check.js", "checklist.js", "commands.js", "commit-pins.js", "commits.js", "docs.js", "release.js", "terms.json"]) {
+  for (const file of ["event-rules.json", "events.js", "check.js", "checklist.js", "commands.js", "commit-pins.js", "commits.js", "docs.js", "kept-commits.js", "release.js", "terms.json"]) {
     copyFileSync(fileURLToPath(new URL(`../${file}`, import.meta.url)), join(path, file));
   }
   writeFileSync(join(path, "package.json"), '{ "type": "module" }');
