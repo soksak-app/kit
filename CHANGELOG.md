@@ -3,6 +3,11 @@
 [한국어](CHANGELOG.ko.md)
 
 ## Unreleased
+- KR75: Release 0.0.23.
+- KR74: The term `owner` allows the name `session-owner`, the record type of a Claude Code transcript.
+- KR73: The checklist history of `docs --range` passes over the commits that `kept-commits.txt` names, with the same reader as the commit message check.
+- KR72: `kept-commits.txt` names each published commit whose message is kept, and the range check of `sok-check commits` passes over it.
+- KR71: CI runs only at a release or by hand, and no git hook runs at a push; a run checks the commits since the previous release tag.
 - KR70: A push to main runs only the checks; a person starts a release with `gh workflow run release.yml -R soksak-app/kit --ref main`.
 - KR69: Release 0.0.22.
 - KR68: `sok-check events` reads `.c` and `.h` files as sources of the language `c`, whose entrances are those of the native library, so an event that a C source emits counts as emitted. Red: the C source test of `test/events.test.mjs` failed, since `trackedSources` returned no file. Green: `node --test test/events.test.mjs` passes 40 of 40 tests.

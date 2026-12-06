@@ -3,6 +3,11 @@
 [English](CHANGELOG.md)
 
 ## 미출시
+- KR75: 0.0.23을 릴리즈한다.
+- KR74: 용어 `owner`는 Claude Code transcript의 record type인 이름 `session-owner`를 허용한다.
+- KR73: `docs --range`의 체크리스트 이력은 `kept-commits.txt`가 적은 commit을 커밋 메시지 검사와 같은 reader로 건너뛴다.
+- KR72: `kept-commits.txt`는 메시지를 그대로 두는 게시된 commit을 적고, `sok-check commits`의 범위 검사는 그 commit을 건너뛴다.
+- KR71: CI는 release 때나 손으로 시작할 때만 돌고, push에는 git hook이 돌지 않는다. 실행은 이전 release tag 이후의 commit을 검사한다.
 - KR70: main push는 검사만 실행한다. 사람이 `gh workflow run release.yml -R soksak-app/kit --ref main`으로 release를 시작한다.
 - KR69: 0.0.22를 릴리즈한다.
 - KR68: `sok-check events`는 `.c`와 `.h` 파일을 native library의 entrance를 가진 language `c`의 source로 읽으므로, C source가 emit하는 event는 emit된 것으로 센다. Red: `test/events.test.mjs`의 C source 시험이 `trackedSources`가 파일을 하나도 돌려주지 않아 실패했다. Green: `node --test test/events.test.mjs`가 40개 시험 중 40개를 통과한다.
