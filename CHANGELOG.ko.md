@@ -3,6 +3,7 @@
 [English](CHANGELOG.md)
 
 ## 미출시
+- KR77: 0.0.24를 릴리즈한다.
 - KR76: 커밋 메시지 검사는 type `build`와 60자까지의 제목을 받는다.
 - KR75: 0.0.23을 릴리즈한다.
 - KR74: 용어 `owner`는 Claude Code transcript의 record type인 이름 `session-owner`를 허용한다.

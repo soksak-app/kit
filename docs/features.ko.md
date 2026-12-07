@@ -2,6 +2,7 @@
 
 [English](features.md)
 
+- [ ] KR77 — P0: v0.0.23 이후의 commit을 0.0.24로 릴리즈하며, KR76을 싣는다. 기대: package.json은 0.0.24를 선언하고 release workflow가 tag v0.0.24를 게시한다.
 - [o] KR76 — P0: 커밋 메시지 검사가 type `build`와 60자까지의 제목을 받는다. 입력: rebase가 commit-msg hook 없이 쓴, type `build`이거나 제목이 58~60자인 core의 게시된 commit. 동작: `sok-check commits`가 릴리즈 범위에서 이를 거부했다. 기대: 검사가 이를 받는다. 뒤의 항목이 core push 다음에 한도를 되돌린다. 결과: `COMMIT_TYPES`에 `build`가 있고 `SUBJECT_LIMIT`는 60이며, docs test가 둘을 확인한다.
 - [o] KR75 — P0: v0.0.22 이후의 commit을 0.0.23으로 릴리즈하며, KR70, KR71, KR72, KR73, KR74를 싣는다. Expected: package.json은 0.0.23을 선언하고 release workflow가 tag v0.0.23을 게시한다. 결과: release workflow가 tag v0.0.23과 soksak-kit-0.0.23.tgz가 있는 GitHub release를 게시했다.
 - [o] KR74 — P1, KR40 다음: term 목록이 `owner`의 거부된 말 `session owner` 옆에 Claude Code transcript의 record type 이름 `session-owner`를 허용한다. 입력: 그 transcript를 읽고 record type 이름을 적는 source(예: plugin-agents의 source 2줄). 동작: `sok-check docs`가 Claude Code가 정한 이름에 `rejected term "session owner", use "owner": session-owner`를 보고했다. 기대: `session-owner`는 term `owner`의 허용 이름이고, 다른 형태의 거부된 말은 계속 거부된다. Red: `the transcript record type session-owner of Claude Code is an allowed name, and the synonym session owner is refused (KR74)`가 그 오류로 실패했다. Green: 그 test가 통과하고, 고정한 term corpus의 기록된 결과에서 `session-owner` 5줄이 빠져 4925줄에서 4920줄이 되며, `node --test test/`가 181개 중 181개 통과한다.
