@@ -127,10 +127,11 @@ test("commit messages use the subject form with a checklist ID, a body and no fo
   assert.deepEqual(commitMessageErrors(`chore(release): Declare 0.0.6 (#G1.4-87-1)${body}`), []);
   assert.match(commitMessageErrors(`fix(vt): Run PTY shells${body}`)[0], /subject must be/);
   assert.match(commitMessageErrors(`fix: Run PTY shells (#S26)${body}`)[0], /subject must be/);
-  assert.match(commitMessageErrors(`build(vt): Run PTY shells (#S26)${body}`)[0], /type must be/);
+  assert.match(commitMessageErrors(`ship(vt): Run PTY shells (#S26)${body}`)[0], /type must be/);
+  assert.deepEqual(commitMessageErrors(`build(vt): Run PTY shells (#S26)${body}`), []);
   assert.match(commitMessageErrors(`fix(vt): run PTY shells (#S26)${body}`)[0], /capital letter/);
   assert.match(commitMessageErrors(`fix(vt): Run PTY shells. (#S26)${body}`)[0], /period/);
-  assert.match(commitMessageErrors(`fix(vt): ${"A".repeat(51)} (#S26)${body}`)[0], /above 50/);
+  assert.match(commitMessageErrors(`fix(vt): ${"A".repeat(61)} (#S26)${body}`)[0], /above 60/);
   assert.match(commitMessageErrors("fix(vt): Run PTY shells (#S26)\n")[0], /non-empty body/);
   assert.match(commitMessageErrors(`fix(vt): Run PTY shells (#S26)\n\n${"word ".repeat(15)}\n`)[0], /above 72/);
   for (const footer of ["Refs: S26", "Co-Authored-By: Someone <someone@example.com>", "Signed-off-by: Someone <someone@example.com>"]) {

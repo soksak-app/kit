@@ -246,7 +246,8 @@ export function docKind(file) {
   return null;
 }
 
-const COMMIT_TYPES = ["feat", "fix", "docs", "style", "refactor", "test", "chore"];
+const COMMIT_TYPES = ["feat", "fix", "docs", "style", "refactor", "test", "chore", "build"];
+const SUBJECT_LIMIT = 60;
 const FOOTER = /^(?:Refs|Co-Authored-By|Signed-off-by|Generated(?: with| by)?|Reviewed-by)\b|^🤖|claude\.ai\/code/i;
 
 /** Checks that a commit message has the form `type(scope): Subject (#ID)`, a blank line, a body wrapped at 72 characters and no footer. */
@@ -258,7 +259,7 @@ export function commitMessageErrors(message) {
   else {
     const [, type, , text] = subject;
     if (!COMMIT_TYPES.includes(type)) errors.push(`type must be one of ${COMMIT_TYPES.join(", ")}: ${type}`);
-    if (text.length > 50) errors.push(`subject is ${text.length} characters, above 50: ${text}`);
+    if (text.length > SUBJECT_LIMIT) errors.push(`subject is ${text.length} characters, above ${SUBJECT_LIMIT}: ${text}`);
     if (!/^[A-Z]/.test(text)) errors.push(`subject must start with a capital letter: ${text}`);
     if (text.endsWith(".")) errors.push(`subject must not end with a period: ${text}`);
   }

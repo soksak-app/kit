@@ -3,6 +3,7 @@
 [한국어](CHANGELOG.ko.md)
 
 ## Unreleased
+- KR76: The commit message check accepts the type `build` and subjects of up to 60 characters.
 - KR75: Release 0.0.23.
 - KR74: The term `owner` allows the name `session-owner`, the record type of a Claude Code transcript.
 - KR73: The checklist history of `docs --range` passes over the commits that `kept-commits.txt` names, with the same reader as the commit message check.
