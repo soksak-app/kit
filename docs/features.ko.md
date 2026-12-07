@@ -2,6 +2,7 @@
 
 [English](features.md)
 
+- [o] KR78 — P0, KR76 다음: 커밋 메시지 검사가 다시 type `build`와 50자를 넘는 제목을 거부한다. 입력: KR76이 core push를 위해 두 한도를 넓혔고, 그 push가 끝났다. 기대: 모든 새 commit에 KR76 이전의 한도가 다시 적용된다. 결과: `COMMIT_TYPES`는 일곱 type을 갖고 `SUBJECT_LIMIT`는 50이며, docs test가 둘을 확인한다.
 - [ ] KR77 — P0: v0.0.23 이후의 commit을 0.0.24로 릴리즈하며, KR76을 싣는다. 기대: package.json은 0.0.24를 선언하고 release workflow가 tag v0.0.24를 게시한다.
 - [o] KR76 — P0: 커밋 메시지 검사가 type `build`와 60자까지의 제목을 받는다. 입력: rebase가 commit-msg hook 없이 쓴, type `build`이거나 제목이 58~60자인 core의 게시된 commit. 동작: `sok-check commits`가 릴리즈 범위에서 이를 거부했다. 기대: 검사가 이를 받는다. 뒤의 항목이 core push 다음에 한도를 되돌린다. 결과: `COMMIT_TYPES`에 `build`가 있고 `SUBJECT_LIMIT`는 60이며, docs test가 둘을 확인한다.
 - [o] KR75 — P0: v0.0.22 이후의 commit을 0.0.23으로 릴리즈하며, KR70, KR71, KR72, KR73, KR74를 싣는다. Expected: package.json은 0.0.23을 선언하고 release workflow가 tag v0.0.23을 게시한다. 결과: release workflow가 tag v0.0.23과 soksak-kit-0.0.23.tgz가 있는 GitHub release를 게시했다.

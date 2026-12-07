@@ -2,6 +2,7 @@
 
 [한국어](features.ko.md)
 
+- [o] KR78 — P0, follows KR76: The commit message check refuses the type `build` and a subject above 50 characters again. Input: KR76 widened both limits for the push of core, which landed. Expected: the limits before KR76 hold for every new commit. Result: `COMMIT_TYPES` holds the seven types and `SUBJECT_LIMIT` is 50; the docs test checks both.
 - [ ] KR77 — P0: Release the commits after the tag v0.0.23 as 0.0.24, which carries KR76. Expected: package.json declares 0.0.24 and the release workflow publishes tag v0.0.24.
 - [o] KR76 — P0: The commit message check accepts the type `build` and a subject of up to 60 characters. Input: published commits of core with the type `build` or a subject of 58 to 60 characters, which a rebase wrote without the commit-msg hook. Behavior: `sok-check commits` refused them over the release range. Expected: the check accepts them; a later item restores the limits after the push of core. Result: `COMMIT_TYPES` holds `build` and `SUBJECT_LIMIT` is 60; the docs test checks both.
 - [o] KR75 — P0: Release the commits after the tag v0.0.22 as 0.0.23, which carries KR70, KR71, KR72, KR73 and KR74. Expected: package.json declares 0.0.23 and the release workflow publishes tag v0.0.23. Result: the release workflow published tag v0.0.23 and its GitHub release with soksak-kit-0.0.23.tgz.

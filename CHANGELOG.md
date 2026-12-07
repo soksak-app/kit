@@ -3,6 +3,7 @@
 [한국어](CHANGELOG.ko.md)
 
 ## Unreleased
+- KR78: The commit message check refuses the type `build` and subjects above 50 characters again.
 - KR77: Release 0.0.24.
 - KR76: The commit message check accepts the type `build` and subjects of up to 60 characters.
 - KR75: Release 0.0.23.

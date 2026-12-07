@@ -246,8 +246,8 @@ export function docKind(file) {
   return null;
 }
 
-const COMMIT_TYPES = ["feat", "fix", "docs", "style", "refactor", "test", "chore", "build"];
-const SUBJECT_LIMIT = 60;
+const COMMIT_TYPES = ["feat", "fix", "docs", "style", "refactor", "test", "chore"];
+const SUBJECT_LIMIT = 50;
 const FOOTER = /^(?:Refs|Co-Authored-By|Signed-off-by|Generated(?: with| by)?|Reviewed-by)\b|^🤖|claude\.ai\/code/i;
 
 /** Checks that a commit message has the form `type(scope): Subject (#ID)`, a blank line, a body wrapped at 72 characters and no footer. */
