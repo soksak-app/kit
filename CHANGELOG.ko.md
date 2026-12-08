@@ -3,6 +3,7 @@
 [English](CHANGELOG.md)
 
 ## 미출시
+- KR80: 0.0.25를 릴리즈한다.
 - KR79: 용어 `release`는 Rust zip crate의 reader type인 이름 `zip::ZipArchive`를 허용한다.
 - KR78: 커밋 메시지 검사는 다시 type `build`와 50자를 넘는 제목을 거부한다.
 - KR77: 0.0.24를 릴리즈한다.

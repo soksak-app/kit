@@ -2,6 +2,7 @@
 
 [English](features.md)
 
+- [ ] KR80 — P0: v0.0.24 이후의 commit을 0.0.25로 릴리즈하며, KR78, KR79를 싣는다. Expected: package.json은 0.0.25를 선언하고 release workflow가 tag v0.0.25를 게시한다.
 - [o] KR79 — P1, KR74 다음: term 목록이 `tar::Archive`처럼 `release`의 거부된 말 `archive` 옆에 Rust zip crate의 reader type `zip::ZipArchive`를 허용한다. 입력: core의 Rust `sok`는 Windows에서 application bundle의 zip release를 `zip::ZipArchive`로 푼다. 동작: `sok-check docs`가 crate가 정한 type 이름에 `rejected term "archive", use "release": Archive`를 보고했다. 기대: `zip::ZipArchive`는 term `release`의 허용 이름이고, 같은 줄의 변수 `archive` 같은 다른 형태의 거부된 말은 계속 거부된다. Red: `the type zip::ZipArchive of the zip crate is an allowed name, and the synonym archive is refused (KR79)`가 그 오류로 실패했다. Green: 그 test가 통과하고, 고정한 term corpus의 기록된 결과는 같다.
 - [o] KR78 — P0, KR76 다음: 커밋 메시지 검사가 다시 type `build`와 50자를 넘는 제목을 거부한다. 입력: KR76이 core push를 위해 두 한도를 넓혔고, 그 push가 끝났다. 기대: 모든 새 commit에 KR76 이전의 한도가 다시 적용된다. 결과: `COMMIT_TYPES`는 일곱 type을 갖고 `SUBJECT_LIMIT`는 50이며, docs test가 둘을 확인한다.
 - [o] KR77 — P0: v0.0.23 이후의 commit을 0.0.24로 릴리즈하며, KR76을 싣는다. 기대: package.json은 0.0.24를 선언하고 release workflow가 tag v0.0.24를 게시한다. 결과: release workflow가 tag v0.0.24와 soksak-kit-0.0.24.tgz가 있는 GitHub release를 게시했다.
