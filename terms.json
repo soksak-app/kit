@@ -69,7 +69,8 @@
       "allowed": [
         "archive/tar",
         "archive/zip",
-        "tar::Archive"
+        "tar::Archive",
+        "zip::ZipArchive"
       ]
     },
     {

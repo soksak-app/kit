@@ -162,6 +162,14 @@ test("the transcript record type session-owner of Claude Code is an allowed name
     ['a.md:1: rejected term "session owner", use "owner": session owner']);
 });
 
+// The zip crate of Rust names its reader of a zip file ZipArchive, so a reader of a release holds the type name without using
+// the rejected synonym of release (KR79).
+test("the type zip::ZipArchive of the zip crate is an allowed name, and the synonym archive is refused (KR79)", () => {
+  assert.deepEqual(termViolations("let mut entries = zip::ZipArchive::new(reader)?;", "a.rs"), []);
+  assert.deepEqual(termViolations("let mut archive = zip::ZipArchive::new(reader)?;", "a.rs"),
+    ['a.rs:1: rejected term "archive", use "release": archive']);
+});
+
 test("a longer rejected synonym is reported once and a file name is not a use", () => {
   assert.deepEqual(termViolations("Writes a plugin package archive.", "a.md"),
     ['a.md:1: rejected term "plugin package archive", use "release": plugin package archive']);
