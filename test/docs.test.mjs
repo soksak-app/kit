@@ -131,7 +131,10 @@ test("commit messages use the subject form with a checklist ID, a body and no fo
   assert.match(commitMessageErrors(`build(vt): Run PTY shells (#S26)${body}`)[0], /type must be/);
   assert.match(commitMessageErrors(`fix(vt): run PTY shells (#S26)${body}`)[0], /capital letter/);
   assert.match(commitMessageErrors(`fix(vt): Run PTY shells. (#S26)${body}`)[0], /period/);
-  assert.match(commitMessageErrors(`fix(vt): ${"A".repeat(51)} (#S26)${body}`)[0], /above 50/);
+  // The whole subject line counts, at most 60 characters (KR82): "fix(vt): " and " (#S26)" take 16 of them.
+  assert.deepEqual(commitMessageErrors(`fix(vt): ${"A".repeat(44)} (#S26)${body}`), []);
+  assert.match(commitMessageErrors(`fix(vt): ${"A".repeat(45)} (#S26)${body}`)[0], /subject line is 61 characters, above 60/);
+  assert.match(commitMessageErrors(`fix(commits): ${"A".repeat(40)} (#KR82)${body}`)[0], /above 60/);
   assert.match(commitMessageErrors("fix(vt): Run PTY shells (#S26)\n")[0], /non-empty body/);
   assert.match(commitMessageErrors(`fix(vt): Run PTY shells (#S26)\n\n${"word ".repeat(15)}\n`)[0], /above 72/);
   for (const footer of ["Refs: S26", "Co-Authored-By: Someone <someone@example.com>", "Signed-off-by: Someone <someone@example.com>"]) {
