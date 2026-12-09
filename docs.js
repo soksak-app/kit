@@ -247,7 +247,7 @@ export function docKind(file) {
 }
 
 const COMMIT_TYPES = ["feat", "fix", "docs", "style", "refactor", "test", "chore"];
-const SUBJECT_LIMIT = 50;
+const SUBJECT_LIMIT = 60;
 const FOOTER = /^(?:Refs|Co-Authored-By|Signed-off-by|Generated(?: with| by)?|Reviewed-by)\b|^🤖|claude\.ai\/code/i;
 
 /** Checks that a commit message has the form `type(scope): Subject (#ID)`, a blank line, a body wrapped at 72 characters and no footer. */
@@ -259,7 +259,8 @@ export function commitMessageErrors(message) {
   else {
     const [, type, , text] = subject;
     if (!COMMIT_TYPES.includes(type)) errors.push(`type must be one of ${COMMIT_TYPES.join(", ")}: ${type}`);
-    if (text.length > SUBJECT_LIMIT) errors.push(`subject is ${text.length} characters, above ${SUBJECT_LIMIT}: ${text}`);
+    // The whole line counts, so the type, the scope and the identifier take from the same 60 characters (KR82).
+    if (lines[0].length > SUBJECT_LIMIT) errors.push(`subject line is ${lines[0].length} characters, above ${SUBJECT_LIMIT}: ${lines[0]}`);
     if (!/^[A-Z]/.test(text)) errors.push(`subject must start with a capital letter: ${text}`);
     if (text.endsWith(".")) errors.push(`subject must not end with a period: ${text}`);
   }
@@ -340,7 +341,7 @@ const textOf = (files) => (file) => files.get(file)?.text ?? "";
 
 /**
  * The errors of one change of the checklist pair, whose texts `before` and `after` give by file. `commit` is the body of
- * the commit and `carried` the identifiers of the base of its range (null without a base); a working tree has no commit.
+ * the commit and `carried` the identifiers that the base of its range carries (null without a base); a working tree has no commit.
  */
 function changeViolations(before, after, commit = null, names = FEATURES) {
   const retired = retiredChecklistItems(after(CHANGELOGS[0]), after(CHANGELOGS[1]));
@@ -352,20 +353,27 @@ function changeViolations(before, after, commit = null, names = FEATURES) {
 }
 
 /**
- * The identifiers that the base of a range `<base>..<tip>` carries: each identifier that a commit reachable from the base
- * adds to one of the checklists. A range without one base, such as `HEAD` or a symmetric range, carries null.
+ * The identifiers that the base of a range `<base>..<tip>` carries, as an object whose `has(id)` tells whether a commit
+ * reachable from the base adds or removes a checklist line of that identifier. A range without one base, such as `HEAD`
+ * or a symmetric range, carries null. Only a commit that removes an identifier asks, so a commit that removes none runs
+ * no history query, and each question is one `git log -G` of that identifier that stops at its first commit; the whole
+ * history patch of the checklists, above a gigabyte in a large repository, is never held (KR81).
  */
 function carriedIdentifiers(repository, range) {
   const match = range.match(/^(\S+)\.\.(\S+)$/);
   if (!match || range.includes("...")) return null;
-  const log = execFileSync("git", ["log", "-p", "--format=", "--root", match[1], "--", ...FEATURES, "docs/features"], { cwd: repository, encoding: "utf8", maxBuffer: 1 << 30 });
-  const carried = new Set();
-  for (const line of log.split("\n")) {
-    const label = line.match(/^\+\s*- \[[^\]]*\] (.*)$/)?.[1];
-    const id = label === undefined ? null : itemIdentifier(label).id;
-    if (id) carried.add(id);
-  }
-  return carried;
+  const answers = new Map();
+  return {
+    has(id) {
+      if (!answers.has(id)) {
+        // A line of the item: a list mark, a state and the identifier, which ends where no identifier character follows.
+        const pattern = `^[[:space:]]*- \\[[^]]*\\] ${id.replace(/[.\\[\]()*+?{}|^$]/g, "\\$&")}([^A-Za-z0-9.-]|$)`;
+        const found = execFileSync("git", ["log", "-1", "--format=%H", "-E", `-G${pattern}`, match[1], "--", ...FEATURES, "docs/features"], { cwd: repository, encoding: "utf8" });
+        answers.set(id, found.trim() !== "");
+      }
+      return answers.get(id);
+    },
+  };
 }
 
 /** The commit that a revision resolves to, or null. */
