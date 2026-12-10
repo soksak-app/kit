@@ -1,6 +1,6 @@
-// sok-check setup prepares a checkout for its git hooks (KR82): it installs exactly pnpm-lock.yaml and sets the hook folder.
-// A node_modules that is a symbolic link into another checkout is refused with its path before pnpm runs, as the hooks of core
-// refuse it (core #F918), and the link and what it points to stay as they are.
+// sok-check setup prepares a checkout for its git hooks (KR82): when the checkout has no install it installs exactly pnpm-lock.yaml,
+// and it sets the hook folder. A node_modules that is a symbolic link to the install of another checkout of the same lockfile, as
+// core scripts/link-install.sh makes it (core F2151), is an install: setup keeps it and runs no pnpm, which would remove it.
 import { after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -39,14 +39,6 @@ function repository(t, { hooks = true, lock = true } = {}) {
   return { holder, root };
 }
 
-/** The install of another checkout that a link points to, with one file that must stay. */
-function otherInstall(holder) {
-  const other = join(holder, "other-checkout", "node_modules");
-  mkdirSync(join(other, "kept"), { recursive: true });
-  writeFileSync(join(other, "kept", "index.js"), "export default 1;\n");
-  return other;
-}
-
 const hooksPath = (root) => spawnSync("git", ["-C", root, "config", "--get", "core.hooksPath"], { encoding: "utf8" }).stdout.trim();
 
 test("setup installs the lockfile and sets the hook folder of a repository with .githooks (KR82)", { timeout: 60000 }, (t) => {
@@ -78,20 +70,70 @@ test("a second setup changes no tracked file, no lockfile and no install, and ex
   assert.equal(git(root, "config", "--list", "--local"), before.config);
 });
 
-for (const place of [".", join("packages", "a")]) {
-  test(`setup refuses a node_modules of ${place} that is a symbolic link, names it, and leaves the link and its target (KR82)`, { timeout: 60000 }, (t) => {
-    const { holder, root } = repository(t);
-    const other = otherInstall(holder);
-    const link = join(root, place, "node_modules");
-    symlinkSync(other, link);
-    const done = setup(root);
-    assert.equal(done.status, 1, done.stderr);
-    assert.ok(done.stderr.includes(`${link} is a symbolic link to ${other}`), done.stderr);
-    assert.equal(readlinkSync(link), other, "setup leaves the link");
-    assert.equal(readFileSync(join(other, "kept", "index.js"), "utf8"), "export default 1;\n", "setup leaves the other install");
-    assert.equal(hooksPath(root), "", "setup stops before it sets the hook folder");
-  });
+/** An environment whose PATH holds only git, so a run of pnpm fails. */
+function withoutPnpm(holder) {
+  const bin = join(holder, "bin");
+  mkdirSync(bin);
+  symlinkSync(execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trim(), join(bin, "git"));
+  return { HOME: process.env.HOME, PATH: bin };
 }
+
+const setupWith = (root, env) => spawnSync(process.execPath, [command, "setup", root], { encoding: "utf8", env });
+
+/** The install of another checkout, with the folders of the root and packages/a, each with one file that must stay. */
+function otherInstalls(holder) {
+  return Object.fromEntries([".", join("packages", "a")].map((place) => {
+    const other = join(holder, "other-checkout", place, "node_modules");
+    mkdirSync(join(other, "kept"), { recursive: true });
+    writeFileSync(join(other, "kept", "index.js"), "export default 1;\n");
+    return [place, other];
+  }));
+}
+
+test("setup keeps each node_modules that is a symbolic link and its target, runs no pnpm, and sets the hook folder (KR82)", { timeout: 60000 }, (t) => {
+  const { holder, root } = repository(t);
+  const others = otherInstalls(holder);
+  for (const [place, other] of Object.entries(others)) symlinkSync(other, join(root, place, "node_modules"));
+  for (const run of [1, 2]) {
+    const done = setupWith(root, withoutPnpm(join(holder, `run-${run}`)));
+    assert.equal(done.status, 0, `run ${run}: ${done.stderr}`);
+    for (const [place, other] of Object.entries(others)) {
+      assert.equal(readlinkSync(join(root, place, "node_modules")), other, `run ${run}: setup keeps the link of ${place}`);
+      assert.equal(readFileSync(join(other, "kept", "index.js"), "utf8"), "export default 1;\n", `run ${run}: setup keeps the install of ${place}`);
+    }
+    assert.equal(hooksPath(root), ".githooks");
+  }
+});
+
+test("setup refuses a linked node_modules of a workspace package when the root has no install, names it, and keeps it (KR82)", { timeout: 60000 }, (t) => {
+  const { holder, root } = repository(t);
+  const other = otherInstalls(holder)[join("packages", "a")];
+  const link = join(root, "packages", "a", "node_modules");
+  symlinkSync(other, link);
+  const done = setup(root);
+  assert.equal(done.status, 1);
+  assert.ok(done.stderr.includes(`${join(root, "node_modules")} does not exist, and pnpm install would remove ${link}`), done.stderr);
+  assert.equal(readlinkSync(link), other, "setup keeps the link");
+  assert.equal(existsSync(join(root, "node_modules")), false, "setup runs no pnpm");
+});
+
+test("setup keeps an install that is a folder and runs no pnpm (KR82)", { timeout: 60000 }, (t) => {
+  const { holder, root } = repository(t);
+  assert.equal(setup(root).status, 0);
+  const done = setupWith(root, withoutPnpm(holder));
+  assert.equal(done.status, 0, done.stderr);
+});
+
+test("setup refuses a node_modules that is a symbolic link to a missing folder, names it, and keeps it (KR82)", { timeout: 60000 }, (t) => {
+  const { holder, root } = repository(t);
+  const missing = join(holder, "removed-checkout", "node_modules");
+  const link = join(root, "node_modules");
+  symlinkSync(missing, link);
+  const done = setup(root);
+  assert.equal(done.status, 1);
+  assert.ok(done.stderr.includes(`${link} is a symbolic link to ${missing}, which does not exist`), done.stderr);
+  assert.equal(readlinkSync(link), missing, "setup keeps the link");
+});
 
 test("setup of a repository without pnpm-lock.yaml exits 1 and names the missing lockfile (KR82)", { timeout: 60000 }, (t) => {
   const { root } = repository(t, { lock: false });
@@ -111,12 +153,9 @@ test("setup of a repository whose lockfile does not match its manifests exits 1 
   assert.equal(readFileSync(join(root, "pnpm-lock.yaml"), "utf8"), LOCK);
 });
 
-test("setup without pnpm on PATH exits 1 and says that it needs pnpm (KR82)", { timeout: 60000 }, (t) => {
+test("setup of a checkout without an install and without pnpm on PATH exits 1 and says that it needs pnpm (KR82)", { timeout: 60000 }, (t) => {
   const { holder, root } = repository(t);
-  const bin = join(holder, "bin");
-  mkdirSync(bin);
-  symlinkSync(execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trim(), join(bin, "git"));
-  const done = spawnSync(process.execPath, [command, "setup", root], { encoding: "utf8", env: { HOME: process.env.HOME, PATH: bin } });
+  const done = setupWith(root, withoutPnpm(holder));
   assert.equal(done.status, 1);
   assert.match(done.stderr, /setup needs pnpm on PATH/);
   assert.equal(existsSync(join(root, "node_modules")), false);
