@@ -8,6 +8,7 @@
 //   sok-check events [--config <file>] [--catalog <file>] [--list] [repository]
 //   sok-check find-checklist-item <identifier> [repository]
 //   sok-check release <package.json> <checklist>
+//   sok-check setup [repository]
 //   sok-check shipped-imports [repository]
 //
 // A name, an option or a count of arguments that the usage does not declare exits with 2; a failed check exits with 1.
@@ -44,6 +45,10 @@ const CHECKS = {
   release: {
     usage: "release <package.json> <checklist>", least: 2, most: 2,
     run: async (_values, [manifest, list]) => (await import("./release.js")).checkRelease(manifest, list),
+  },
+  setup: {
+    usage: "setup [repository]", least: 0, most: 1,
+    run: async (_values, [repository]) => (await import("./setup.js")).runSetup(repository),
   },
   "shipped-imports": {
     usage: "shipped-imports [repository]", least: 0, most: 1,

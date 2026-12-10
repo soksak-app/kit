@@ -1,6 +1,6 @@
 {
   "name": "@soksak/kit",
-  "version": "0.0.25",
+  "version": "0.0.26",
   "private": true,
   "description": "Kit: the commit message check, the document check, the event source check, the release gate and the term list that every soksak repository runs.",
   "license": "MIT",
@@ -36,6 +36,7 @@
     "github-stub.js",
     "kept-commits.js",
     "release.js",
+    "setup.js",
     "shipped-imports.js",
     "terms.json"
   ],
