@@ -3,7 +3,7 @@
 [English](CHANGELOG.md)
 
 ## 미출시
-- KR82: `sok-check setup [repository]`는 link된 node_modules를 거부하고, pnpm-lock.yaml을 그대로 설치하고, core.hooksPath를 .githooks로 지정한다.
+- KR82: `sok-check setup [repository]`는 link된 것도 포함해 설치를 그대로 두고, 설치가 없을 때만 pnpm-lock.yaml을 그대로 설치하고, core.hooksPath를 .githooks로 지정한다.
 - KR80: 0.0.25를 릴리즈한다.
 - KR79: 용어 `release`는 Rust zip crate의 reader type인 이름 `zip::ZipArchive`를 허용한다.
 - KR78: 커밋 메시지 검사는 다시 type `build`와 50자를 넘는 제목을 거부한다.

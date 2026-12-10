@@ -15,13 +15,13 @@ make check
 
 ## Checkout 준비
 
-`sok-check setup [repository]`는 clone이나 새 git worktree를 git hook에 맞게 준비하며, core, kit, registry, clubhouse plugin에서 같다. root와 `pnpm-workspace.yaml`의 각 workspace package의 `node_modules`가 symbolic link이면, core의 hook처럼(core F918) 그 경로와 대상을 밝혀 exit 1로 거부하고 link와 대상을 바꾸지 않는다. `pnpm install --frozen-lockfile --prefer-offline --ignore-scripts`로 `pnpm-lock.yaml`을 그대로 설치하고, pnpm이 없거나 lockfile이 없거나 manifest와 맞지 않으면 메시지와 함께 exit 1이다. repository에 `.githooks`가 있으면 `core.hooksPath`를 `.githooks`로 지정한다. 두 번째 실행은 tracked 파일, lockfile, install을 바꾸지 않고 exit 0이다. Node와 pnpm만 필요하므로, kit을 pin한 repository는 아무것도 설치하기 전에 `package.json`이 pin한 release 파일에서 실행한다:
+`sok-check setup [repository]`는 clone이나 새 git worktree를 git hook에 맞게 준비하며, core, kit, registry, clubhouse plugin에서 같다. root `node_modules`가 folder이거나, core `scripts/link-install.sh`가 만드는(core F2151) 같은 lockfile의 다른 checkout 설치로의 symbolic link이면 checkout에 설치가 있고, setup은 그 설치를 그대로 두며 pnpm을 실행하지 않는다. 설치가 없는 checkout만 `pnpm install --frozen-lockfile --prefer-offline --ignore-scripts`로 `pnpm-lock.yaml`을 그대로 설치하고, pnpm이 없거나 lockfile이 없거나 manifest와 맞지 않으면 메시지와 함께 exit 1이다. 없는 folder로의 link와, root에 설치가 없을 때 workspace package의 link된 `node_modules`는 경로를 밝혀 거부하고 그대로 둔다. repository에 `.githooks`가 있으면 `core.hooksPath`를 `.githooks`로 지정하고, 두 번째 실행은 아무것도 바꾸지 않는다. Node와, 설치할 때만 pnpm이 필요하므로, kit을 pin한 repository는 아무것도 설치하기 전에 `package.json`이 pin한 release 파일에서 실행한다:
 
 ```sh
 npx --yes --package "$(node -p 'require("./package.json").devDependencies["@soksak/kit"]')" sok-check setup
 ```
 
-kit 자신은 `node check.js setup`을 실행한다.
+kit 자신은 `node check.js setup`을 실행한다. hook은 `sok-check`를 `pnpm exec`가 아니라 `node node_modules/@soksak/kit/check.js`처럼 node로 실행한다. workspace에서 `pnpm exec`는 실행 전에 설치를 lockfile에 맞추며, link를 통해 다른 checkout의 설치를 고쳐 쓴다(core F2151).
 
 ## Release
 

@@ -73,7 +73,7 @@ test("a second setup changes no tracked file, no lockfile and no install, and ex
 /** An environment whose PATH holds only git, so a run of pnpm fails. */
 function withoutPnpm(holder) {
   const bin = join(holder, "bin");
-  mkdirSync(bin);
+  mkdirSync(bin, { recursive: true });
   symlinkSync(execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trim(), join(bin, "git"));
   return { HOME: process.env.HOME, PATH: bin };
 }

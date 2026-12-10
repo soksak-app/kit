@@ -2,12 +2,14 @@
 //
 //   sok-check setup [repository]
 //
-// A node_modules of the root or of a workspace package of pnpm-workspace.yaml that is a symbolic link is refused with its path and
-// target, and the link and its target stay as they are: pnpm takes the link for the install of another checkout and removes it,
-// and the hooks of core refuse the same form (core F918). Then pnpm installs exactly pnpm-lock.yaml, without network when the
-// store holds the packages and without install scripts, and core.hooksPath is set to .githooks when the repository has that
-// folder. A second run changes no tracked file, no lockfile and no install. The check needs only Node and pnpm, so it runs from
-// the release file of the kit through npx before anything is installed.
+// A checkout has an install when its root node_modules exists, as a folder or as a symbolic link to the install of another
+// checkout of the same lockfile, which core scripts/link-install.sh makes (core F2151). Setup keeps an install as it is and
+// runs no pnpm, since pnpm removes a linked node_modules for an install of its own. Only a checkout without an install gets
+// one: pnpm installs exactly pnpm-lock.yaml, without network when the store holds the packages and without install scripts.
+// A link to a folder that does not exist, and a linked node_modules of a workspace package beside a root without an install,
+// are refused with their paths and kept. Then core.hooksPath is set to .githooks when the repository has that folder. A
+// second run changes nothing. The check needs only Node, and pnpm for an install, so it runs from the release file of the kit
+// through npx before anything is installed.
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, globSync, lstatSync, readFileSync, readlinkSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -38,11 +40,15 @@ export function packageFolders(root) {
   return [".", ...[...new Set(folders)].sort()];
 }
 
-/** Each node_modules of the package folders that is a symbolic link, as `<path> is a symbolic link to <target>`. */
-export function linkedInstalls(root) {
-  return packageFolders(root).map((folder) => join(root, folder, "node_modules"))
-    .filter((path) => { try { return lstatSync(path).isSymbolicLink(); } catch { return false; } })
-    .map((path) => `${path} is a symbolic link to ${readlinkSync(path)}; this checkout needs its own install: remove the link and run sok-check setup`);
+/** The node_modules of each package folder that exists, as { path, link }, where link is the target of a symbolic link. */
+export function installs(root) {
+  return packageFolders(root).map((folder) => join(root, folder, "node_modules")).flatMap((path) => {
+    try {
+      return [{ path, link: lstatSync(path).isSymbolicLink() ? readlinkSync(path) : null }];
+    } catch {
+      return [];
+    }
+  });
 }
 
 /** Runs pnpm install in root and returns the errors; the output of pnpm goes to the output of this process. */
@@ -77,8 +83,18 @@ export function runSetup(repository) {
   };
   const lock = join(root, "pnpm-lock.yaml");
   if (!existsSync(lock)) return fail([`${lock} does not exist: setup installs only what the lockfile states`]);
-  const links = linkedInstalls(root);
-  if (links.length) return fail(links);
+  const found = installs(root);
+  const broken = found.filter(({ path, link }) => link !== null && !existsSync(path))
+    .map(({ path, link }) => `${path} is a symbolic link to ${link}, which does not exist: link it to an install of the same lockfile or remove it`);
+  if (broken.length) return fail(broken);
+  const rootInstall = join(root, "node_modules");
+  if (found.some(({ path }) => path === rootInstall)) {
+    process.stdout.write(`setup: ${rootInstall} is an install, kept as it is; ${setHooks(root)}\n`);
+    return 0;
+  }
+  const linked = found.filter(({ link }) => link !== null)
+    .map(({ path }) => `${rootInstall} does not exist, and pnpm install would remove ${path}: link the root as well or remove that link`);
+  if (linked.length) return fail(linked);
   const errors = install(root);
   if (errors.length) return fail(errors);
   process.stdout.write(`setup: installed ${lock}; ${setHooks(root)}\n`);

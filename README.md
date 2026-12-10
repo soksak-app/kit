@@ -15,13 +15,13 @@ make check
 
 ## Setup of a checkout
 
-`sok-check setup [repository]` prepares a clone or a new git worktree for its git hooks, the same in core, kit, registry and the clubhouse plugin. It refuses each `node_modules` of the root and of each workspace package of `pnpm-workspace.yaml` that is a symbolic link, with its path and target and exit 1, and changes neither the link nor its target, as the hooks of core refuse it (core F918). It runs `pnpm install --frozen-lockfile --prefer-offline --ignore-scripts`, which installs exactly `pnpm-lock.yaml`, and exits 1 with a message when pnpm is missing, the lockfile is missing or it does not match the manifests. It sets `core.hooksPath` to `.githooks` when the repository has that folder. A second run changes no tracked file, no lockfile and no install, and exits 0. It needs only Node and pnpm, so a repository that pins the kit runs it from the release file that its `package.json` pins, before anything is installed:
+`sok-check setup [repository]` prepares a clone or a new git worktree for its git hooks, the same in core, kit, registry and the clubhouse plugin. A checkout has an install when its root `node_modules` exists, as a folder or as a symbolic link to the install of another checkout of the same lockfile, which core `scripts/link-install.sh` makes (core F2151); setup keeps an install as it is and runs no pnpm. Only a checkout without an install gets one through `pnpm install --frozen-lockfile --prefer-offline --ignore-scripts`, which installs exactly `pnpm-lock.yaml`; setup exits 1 with a message when pnpm is missing, the lockfile is missing or it does not match the manifests. A link to a folder that does not exist, and a linked `node_modules` of a workspace package beside a root without an install, are refused with their paths and kept. Setup sets `core.hooksPath` to `.githooks` when the repository has that folder, and a second run changes nothing. It needs only Node, and pnpm for an install, so a repository that pins the kit runs it from the release file that its `package.json` pins, before anything is installed:
 
 ```sh
 npx --yes --package "$(node -p 'require("./package.json").devDependencies["@soksak/kit"]')" sok-check setup
 ```
 
-The kit itself runs `node check.js setup`.
+The kit itself runs `node check.js setup`. A hook runs `sok-check` with node, as `node node_modules/@soksak/kit/check.js`, and not through `pnpm exec`: in a workspace `pnpm exec` first brings the install in line with the lockfile, and through a link that rewrites the install of the other checkout (core F2151).
 
 ## Release
 
